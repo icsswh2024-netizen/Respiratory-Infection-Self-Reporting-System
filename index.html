@@ -1225,8 +1225,8 @@
                 title: 'บันทึกการรายงานสำเร็จ!',
                 message: `ระบบได้รับข้อมูลของ <strong>${fullName}</strong> เรียบร้อยแล้ว<br><span class="text-xs text-slate-500 mt-1 block">หน่วยงาน: ${department} | ${infectionEpisode} | ATK: ${toDMY(atkPositiveDate)}</span>`,
                 actions: [
-                    { label: 'รายงานรายการใหม่', primary: true, onClick: () => resetForm(true) },
-                    { label: 'ปิด', primary: false }
+                    { label: 'ตกลง', primary: true },
+                    { label: 'รายงานรายการใหม่', primary: false, onClick: () => resetForm(true) }
                 ]
             });
         });
@@ -1236,6 +1236,7 @@
             const doReset = () => {
                 document.getElementById('selfReportForm').reset();
                 OTHER_FIELDS.forEach(f => { const o = document.getElementById(f + 'Other'); if (o) { o.value = ''; o.classList.add('hidden'); } });
+                const symOther = document.getElementById('symptomsOther'); if (symOther) { symOther.value = ''; symOther.classList.add('hidden'); }
                 toggleLeaveDays();
                 setDatePickerValue('atkPositiveDate', new Date().toISOString().split('T')[0]);
                 setDatePickerValue('pcrDate', '');
