@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ระบบรายงานตนเองโรคติดเชื้อทางเดินหายใจของบุคลากร (Respiratory Infection Self-Reporting System)</title>
+    <title>แบบรายงานตนเองการติดเชื้อโควิด-19 ของเจ้าหน้าที่โรงพยาบาล</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Prompt & Inter for crisp Thai and English healthcare typography -->
@@ -76,7 +76,7 @@
                 </div>
                 <div>
                     <span class="text-xs font-semibold uppercase tracking-wider text-sky-600 block">Infection Control & Prevention</span>
-                    <h1 class="text-sm sm:text-base font-bold text-slate-800 leading-tight">ระบบเฝ้าระวังโรคติดเชื้อทางเดินหายใจ</h1>
+                    <h1 class="text-sm sm:text-base font-bold text-slate-800 leading-tight">ระบบรายงานตนเองการติดเชื้อโควิด-19</h1>
                 </div>
             </div>
 
@@ -111,13 +111,13 @@
                 <div class="relative z-10">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-xs font-medium mb-4">
                         <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
-                        <span>อัปเดตเกณฑ์คัดกรอง: เพิ่มการเฝ้าระวังเชื้อไข้หวัดใหญ่ (Influenza / Flu)</span>
+                        <span>แบบรายงานตนเองการติดเชื้อโควิด-19 ของเจ้าหน้าที่โรงพยาบาล</span>
                     </div>
                     <h2 class="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight mb-2">
-                        แบบรายงานตนเองโรคติดเชื้อทางเดินหายใจของบุคลากร
+                        แบบรายงานตนเองการติดเชื้อโควิด-19 ของเจ้าหน้าที่
                     </h2>
                     <p class="text-sky-100 text-sm sm:text-base font-light max-w-2xl leading-relaxed">
-                        Respiratory Infection Self-Reporting System — เพื่อความปลอดภัยของผู้ป่วยและบุคลากรทางการแพทย์ กรุณารายงานอาการผิดปกติทางระบบทางเดินหายใจ ประวัติสัมผัส และผลการตรวจคัดกรอง (ATK / Influenza / PCR)
+                        COVID-19 Staff Self-Reporting System — เพื่อการเฝ้าระวังและควบคุมการติดเชื้อของหน่วยควบคุมการติดเชื้อ (IC) กรุณากรอกข้อมูลการติดเชื้อ วันที่ตรวจพบ (ATK/PCR) การสัมผัส และการรักษา
                     </p>
                 </div>
             </div>
@@ -125,426 +125,197 @@
             <!-- Form Start -->
             <form id="selfReportForm" novalidate class="space-y-6">
 
-                <!-- SECTION 1: ข้อมูลทั่วไปของบุคลากร (Staff Information) -->
+                <!-- SECTION 1: ข้อมูลทั่วไปของบุคลากร -->
                 <section class="bg-white rounded-3xl p-6 sm:p-8 border border-sky-100 card-shadow">
                     <div class="flex items-center gap-3 pb-4 mb-6 border-b border-slate-100">
                         <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center font-bold text-sm">1</div>
                         <div>
                             <h3 class="text-lg font-bold text-slate-800">ข้อมูลทั่วไปของบุคลากร</h3>
-                            <p class="text-xs text-slate-500">กรุณากรอกข้อมูลให้ครบถ้วนเพื่อการติดตามและประสานงานของหน่วยควบคุมการติดเชื้อ (IC)</p>
+                            <p class="text-xs text-slate-500">กรอกข้อมูลให้ครบถ้วนเพื่อการติดตามและประสานงานของหน่วยควบคุมการติดเชื้อ (IC)</p>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                        <!-- วันที่รายงาน -->
-                        <div>
-                            <label for="reportDate" class="block text-sm font-medium text-slate-700 mb-1.5">
-                                วันที่รายงานข้อมูล <span class="text-rose-500">*</span>
-                            </label>
-                            <div class="relative">
-                                <input type="date" id="reportDate" name="reportDate" required
-                                    class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
-                            </div>
-                        </div>
-
-                        <!-- รหัสพนักงาน / เลขที่บุคลากร -->
-                        <div>
-                            <label for="staffId" class="block text-sm font-medium text-slate-700 mb-1.5">
-                                รหัสบุคลากร (Staff ID) <span class="text-rose-500">*</span>
-                            </label>
-                            <input type="text" id="staffId" name="staffId" placeholder="เช่น STF-680124" required
-                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
-                        </div>
-
-                        <!-- คำนำหน้าและชื่อ-นามสกุล -->
+                        <!-- ชื่อ-นามสกุล (D) -->
                         <div class="sm:col-span-2">
-                            <label for="fullName" class="block text-sm font-medium text-slate-700 mb-1.5">
-                                คำนำหน้า ชื่อ - นามสกุล <span class="text-rose-500">*</span>
-                            </label>
-                            <input type="text" id="fullName" name="fullName" placeholder="เช่น พว. กานต์ธิดา รักษ์สุขภาพ" required
+                            <label for="fullName" class="block text-sm font-medium text-slate-700 mb-1.5">ชื่อ - นามสกุล <span class="text-rose-500">*</span></label>
+                            <input type="text" id="fullName" name="fullName" placeholder="เช่น นางสาว กานต์ธิดา รักษ์สุขภาพ" required
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
                         </div>
 
-                        <!-- ตำแหน่ง / สายงานวิชาชีพ -->
+                        <!-- อายุ (E) -->
                         <div>
-                            <label for="position" class="block text-sm font-medium text-slate-700 mb-1.5">
-                                ตำแหน่ง / วิชาชีพ <span class="text-rose-500">*</span>
-                            </label>
-                            <select id="position" name="position" required
+                            <label for="age" class="block text-sm font-medium text-slate-700 mb-1.5">อายุ (ปี) <span class="text-rose-500">*</span></label>
+                            <input type="number" id="age" name="age" min="15" max="100" placeholder="เช่น 35" required
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
-                                <option value="">-- เลือกตำแหน่ง / วิชาชีพ --</option>
-                                <option value="แพทย์ / ทันตแพทย์">แพทย์ / ทันตแพทย์</option>
-                                <option value="พยาบาลวิชาชีพ">พยาบาลวิชาชีพ</option>
-                                <option value="ผู้ช่วยพยาบาล / พนักงานผู้ช่วย">ผู้ช่วยพยาบาล / พนักงานผู้ช่วย</option>
-                                <option value="เภสัชกร / เจ้าพนักงานเภสัชกรรม">เภสัชกร / เจ้าพนักงานเภสัชกรรม</option>
-                                <option value="นักเทคนิคการแพทย์ / รังสีการแพทย์">นักเทคนิคการแพทย์ / รังสีการแพทย์</option>
-                                <option value="นักกายภาพบำบัด / สหวิชาชีพอื่น">นักกายภาพบำบัด / สหวิชาชีพอื่น</option>
-                                <option value="เจ้าหน้าที่สนับสนุน / บริหาร / เวชระเบียน">เจ้าหน้าที่สนับสนุน / บริหาร / เวชระเบียน</option>
-                                <option value="พนักงานทำความสะอาด / รปภ. / โภชนาการ">พนักงานทำความสะอาด / รปภ. / โภชนาการ</option>
-                                <option value="นักศึกษาฝึกปฏิบัติงาน">นักศึกษาฝึกปฏิบัติงาน</option>
+                        </div>
+
+                        <!-- ตำแหน่ง (J) -->
+                        <div>
+                            <label for="position" class="block text-sm font-medium text-slate-700 mb-1.5">ตำแหน่ง <span class="text-rose-500">*</span></label>
+                            <input type="text" id="position" name="position" placeholder="เช่น พยาบาลวิชาชีพ, เภสัชกร, พนง.ช่วยเหลือคนไข้" required
+                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
+                        </div>
+
+                        <!-- หน่วยงาน/หอผู้ป่วย (F) -->
+                        <div>
+                            <label for="unit" class="block text-sm font-medium text-slate-700 mb-1.5">หน่วยงาน / หอผู้ป่วย ที่สังกัด <span class="text-rose-500">*</span></label>
+                            <input type="text" id="unit" name="unit" placeholder="เช่น อญ., OR, พิเศษ6/2, ICU" required
+                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
+                        </div>
+
+                        <!-- หน่วยงานมาตรฐาน (G) -->
+                        <div>
+                            <label for="department" class="block text-sm font-medium text-slate-700 mb-1.5">หน่วยงาน (มาตรฐาน) <span class="text-rose-500">*</span></label>
+                            <select id="department" name="department" required
+                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
+                                <option value="">-- เลือกหน่วยงาน --</option>
                             </select>
                         </div>
 
-                        <!-- หน่วยงาน / หอผู้ป่วย / แผนก -->
+                        <!-- กลุ่มงาน (H) -->
                         <div>
-                            <label for="department" class="block text-sm font-medium text-slate-700 mb-1.5">
-                                หน่วยงาน / หอผู้ป่วย / แผนก <span class="text-rose-500">*</span>
-                            </label>
-                            <input type="text" id="department" name="department" placeholder="เช่น OPD อายุรกรรม, ICU, หอผู้ป่วยใน 5A" required
+                            <label for="workGroup" class="block text-sm font-medium text-slate-700 mb-1.5">กลุ่มงาน <span class="text-slate-400 text-xs">(ถ้ามี)</span></label>
+                            <input type="text" id="workGroup" name="workGroup" placeholder="เว้นว่างได้"
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
                         </div>
 
-                        <!-- เบอร์โทรศัพท์ติดต่อ -->
-                        <div class="sm:col-span-2">
-                            <label for="phone" class="block text-sm font-medium text-slate-700 mb-1.5">
-                                เบอร์โทรศัพท์มือถือที่ติดต่อได้สะดวก <span class="text-rose-500">*</span>
-                            </label>
-                            <input type="tel" id="phone" name="phone" placeholder="08X-XXX-XXXX" required
+                        <!-- กลุ่มภารกิจ (I) -->
+                        <div>
+                            <label for="missionGroup" class="block text-sm font-medium text-slate-700 mb-1.5">กลุ่มภารกิจ <span class="text-rose-500">*</span></label>
+                            <select id="missionGroup" name="missionGroup" required
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
+                                <option value="">-- เลือกกลุ่มภารกิจ --</option>
+                                <option value="กลุ่มภารกิจด้านการพยาบาล">กลุ่มภารกิจด้านการพยาบาล</option>
+                                <option value="กลุ่มภารกิจทุติยภูมิ และตติยภูมิ">กลุ่มภารกิจทุติยภูมิ และตติยภูมิ</option>
+                                <option value="กลุ่มภารกิจอำนวยการ">กลุ่มภารกิจอำนวยการ</option>
+                                <option value="กลุ่มภารกิจพัฒนาระบบบริการฯ">กลุ่มภารกิจพัฒนาระบบบริการฯ</option>
+                                <option value="กลุ่มภารกิจบริการปฐมภูมิ">กลุ่มภารกิจบริการปฐมภูมิ</option>
+                            </select>
+                        </div>
+
+                        <!-- จำนวนวัคซีนโควิด-19 (K) -->
+                        <div class="sm:col-span-2">
+                            <label for="covidVaccineDoses" class="block text-sm font-medium text-slate-700 mb-1.5">จำนวนวัคซีนโควิด-19 ที่ได้รับ <span class="text-rose-500">*</span></label>
+                            <select id="covidVaccineDoses" name="covidVaccineDoses" required
+                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
+                                <option value="">-- เลือกจำนวนเข็ม --</option>
+                                <option value="ยังไม่ได้รับ">ยังไม่ได้รับ</option>
+                                <option value="1 เข็ม">1 เข็ม</option>
+                                <option value="2 เข็ม">2 เข็ม</option>
+                                <option value="3 เข็ม">3 เข็ม</option>
+                                <option value="4 เข็ม">4 เข็ม</option>
+                                <option value="5 เข็ม">5 เข็ม</option>
+                                <option value="6 เข็ม">6 เข็ม</option>
+                                <option value="7 เข็ม">7 เข็ม</option>
+                                <option value="มากกว่า 7 เข็ม">มากกว่า 7 เข็ม</option>
+                            </select>
                         </div>
                     </div>
                 </section>
 
-                <!-- SECTION 2: อาการทางคลินิกและประวัติความเสี่ยง (Clinical Symptoms & Exposure) -->
+                <!-- SECTION 2: ข้อมูลการติดเชื้อโควิด-19 -->
                 <section class="bg-white rounded-3xl p-6 sm:p-8 border border-sky-100 card-shadow">
                     <div class="flex items-center gap-3 pb-4 mb-6 border-b border-slate-100">
                         <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center font-bold text-sm">2</div>
                         <div>
-                            <h3 class="text-lg font-bold text-slate-800">อาการแสดงทางระบบทางเดินหายใจ</h3>
-                            <p class="text-xs text-slate-500">เลือกอาการที่ท่านพบในปัจจุบัน (สามารถเลือกได้มากกว่า 1 ข้อ)</p>
-                        </div>
-                    </div>
-
-                    <!-- Checkboxes อาการ -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 mb-6">
-                        <label class="cursor-pointer">
-                            <input type="checkbox" name="symptoms" value="ไข้สูง / รู้สึกตัวร้อน (≥ 37.5°C)" class="sr-only symptom-cb">
-                            <div class="check-card p-3.5 rounded-2xl border border-slate-200 hover:border-sky-300 transition flex items-center gap-3">
-                                <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-500 flex items-center justify-center shrink-0">
-                                    <i data-lucide="thermometer" class="w-4 h-4"></i>
-                                </span>
-                                <span class="text-sm font-medium text-slate-700">ไข้สูง / ตัวร้อน (≥37.5°C)</span>
-                            </div>
-                        </label>
-
-                        <label class="cursor-pointer">
-                            <input type="checkbox" name="symptoms" value="ไอแห้ง / ไอมีเสมหะ" class="sr-only symptom-cb">
-                            <div class="check-card p-3.5 rounded-2xl border border-slate-200 hover:border-sky-300 transition flex items-center gap-3">
-                                <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                                    <i data-lucide="wind" class="w-4 h-4"></i>
-                                </span>
-                                <span class="text-sm font-medium text-slate-700">ไอ (ไอแห้ง / มีเสมหะ)</span>
-                            </div>
-                        </label>
-
-                        <label class="cursor-pointer">
-                            <input type="checkbox" name="symptoms" value="เจ็บคอ / คอแห้ง" class="sr-only symptom-cb">
-                            <div class="check-card p-3.5 rounded-2xl border border-slate-200 hover:border-sky-300 transition flex items-center gap-3">
-                                <span class="w-8 h-8 rounded-lg bg-orange-50 text-orange-500 flex items-center justify-center shrink-0">
-                                    <i data-lucide="frown" class="w-4 h-4"></i>
-                                </span>
-                                <span class="text-sm font-medium text-slate-700">เจ็บคอ / ระคายคอ</span>
-                            </div>
-                        </label>
-
-                        <label class="cursor-pointer">
-                            <input type="checkbox" name="symptoms" value="มีน้ำมูก / คัดจมูก" class="sr-only symptom-cb">
-                            <div class="check-card p-3.5 rounded-2xl border border-slate-200 hover:border-sky-300 transition flex items-center gap-3">
-                                <span class="w-8 h-8 rounded-lg bg-sky-50 text-sky-500 flex items-center justify-center shrink-0">
-                                    <i data-lucide="droplets" class="w-4 h-4"></i>
-                                </span>
-                                <span class="text-sm font-medium text-slate-700">มีน้ำมูก / คัดจมูก</span>
-                            </div>
-                        </label>
-
-                        <label class="cursor-pointer">
-                            <input type="checkbox" name="symptoms" value="ปวดเมื่อยกล้ามเนื้อ / ปวดศีรษะ / อ่อนเพลีย" class="sr-only symptom-cb">
-                            <div class="check-card p-3.5 rounded-2xl border border-slate-200 hover:border-sky-300 transition flex items-center gap-3">
-                                <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-500 flex items-center justify-center shrink-0">
-                                    <i data-lucide="battery-low" class="w-4 h-4"></i>
-                                </span>
-                                <span class="text-sm font-medium text-slate-700">ปวดเมื่อยตัว / ปวดศีรษะ</span>
-                            </div>
-                        </label>
-
-                        <label class="cursor-pointer">
-                            <input type="checkbox" name="symptoms" value="หอบเหนื่อย / หายใจลำบาก" class="sr-only symptom-cb">
-                            <div class="check-card p-3.5 rounded-2xl border border-slate-200 hover:border-sky-300 transition flex items-center gap-3">
-                                <span class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-                                    <i data-lucide="heart-pulse" class="w-4 h-4"></i>
-                                </span>
-                                <span class="text-sm font-medium text-slate-700">หอบเหนื่อย / หายใจลำบาก</span>
-                            </div>
-                        </label>
-
-                        <label class="cursor-pointer">
-                            <input type="checkbox" name="symptoms" value="จมูกไม่ได้กลิ่น / ลิ้นไม่รับรส" class="sr-only symptom-cb">
-                            <div class="check-card p-3.5 rounded-2xl border border-slate-200 hover:border-sky-300 transition flex items-center gap-3">
-                                <span class="w-8 h-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
-                                    <i data-lucide="sparkles" class="w-4 h-4"></i>
-                                </span>
-                                <span class="text-sm font-medium text-slate-700">ไม่ได้กลิ่น / ไม่รับรส</span>
-                            </div>
-                        </label>
-
-                        <label class="cursor-pointer sm:col-span-2">
-                            <input type="checkbox" id="noSymptomCb" name="symptoms" value="ไม่มีอาการ (ตรวจคัดกรองเชิงรุก / สัมผัสเสี่ยง)" class="sr-only">
-                            <div class="check-card p-3.5 rounded-2xl border border-slate-200 hover:border-emerald-300 transition flex items-center gap-3">
-                                <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                                </span>
-                                <span class="text-sm font-medium text-slate-700">ไม่มีอาการผิดปกติ (รายงานผลคัดกรองตามรอบ / สัมผัสผู้ป่วย)</span>
-                            </div>
-                        </label>
-                    </div>
-
-                    <!-- วันที่เริ่มมีอาการ & ประวัติสัมผัสเสี่ยง -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-4 border-t border-slate-100">
-                        <div>
-                            <label for="onsetDate" class="block text-sm font-medium text-slate-700 mb-1.5">
-                                วันที่เริ่มมีอาการ (Onset Date)
-                            </label>
-                            <input type="date" id="onsetDate" name="onsetDate"
-                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
-                            <p class="text-[11px] text-slate-400 mt-1">* เว้นว่างได้หากไม่มีอาการแสดง</p>
-                        </div>
-
-                        <div>
-                            <label for="exposureHistory" class="block text-sm font-medium text-slate-700 mb-1.5">
-                                ประวัติการสัมผัสผู้ป่วยติดเชื้อใน 7 วันที่ผ่านมา <span class="text-rose-500">*</span>
-                            </label>
-                            <select id="exposureHistory" name="exposureHistory" required
-                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
-                                <option value="ไม่มีประวัติสัมผัสผู้ป่วยยืนยัน">ไม่มีประวัติสัมผัสผู้ป่วยยืนยัน</option>
-                                <option value="สัมผัสผู้ป่วยในหอผู้ป่วย/ขณะปฏิบัติงาน (สวม PPE ครบถ้วน)">สัมผัสผู้ป่วยขณะปฏิบัติงาน (สวม PPE ครบถ้วน)</option>
-                                <option value="สัมผัสผู้ป่วย/เพื่อนร่วมงานใกล้ชิด (ไม่ได้สวม PPE / สัมผัสเสี่ยงสูง)">สัมผัสใกล้ชิดไม่ได้สวม PPE (สัมผัสเสี่ยงสูง)</option>
-                                <option value="สัมผัสบุคคลในครอบครัว / ชุมชนที่ติดเชื้อ">สัมผัสบุคคลในครอบครัว / ชุมชนที่ติดเชื้อ</option>
-                            </select>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- SECTION 3: ผลการตรวจวินิจฉัยโรคติดเชื้อทางเดินหายใจ (เพิ่ม Flu / ไข้หวัดใหญ่) -->
-                <section class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-sky-200 card-shadow relative overflow-hidden">
-                    <div class="absolute top-0 right-0 bg-sky-600 text-white text-[11px] font-semibold px-3.5 py-1 rounded-bl-2xl">
-                        COVID-19 & INFLUENZA (FLU)
-                    </div>
-
-                    <div class="flex items-center gap-3 pb-4 mb-6 border-b border-slate-100">
-                        <div class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center font-bold text-sm">3</div>
-                        <div>
-                            <h3 class="text-lg font-bold text-slate-800">ชนิดเชื้อและผลการตรวจทางห้องปฏิบัติการ</h3>
-                            <p class="text-xs text-slate-500">ครอบคลุมการรายงานเชื้อ COVID-19, ไข้หวัดใหญ่ (Influenza / Flu) และเชื้อทางเดินหายใจอื่น ๆ</p>
-                        </div>
-                    </div>
-
-                    <!-- เลือกกลุ่มโรค / เชื้อที่ตรวจพบหรือสงสัย -->
-                    <div class="mb-6">
-                        <label class="block text-sm font-semibold text-slate-700 mb-3">
-                            1. ประเภทการติดเชื้อ / รายการตรวจคัดกรอง <span class="text-rose-500">*</span>
-                        </label>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                            <!-- Option 1: COVID-19 -->
-                            <label class="cursor-pointer">
-                                <input type="radio" name="pathogenType" value="COVID-19" class="sr-only" required onchange="toggleFluSubtype()">
-                                <div class="radio-card p-4 rounded-2xl border border-slate-200 hover:border-sky-300 transition flex items-start gap-3.5">
-                                    <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 mt-0.5">
-                                        <i data-lucide="shield-alert" class="w-5 h-5"></i>
-                                    </div>
-                                    <div>
-                                        <span class="font-bold text-slate-800 block text-sm">COVID-19 (SARS-CoV-2)</span>
-                                        <span class="text-xs text-slate-500">ตรวจ ATK หรือ RT-PCR สำหรับเชื้อโควิด-19</span>
-                                    </div>
-                                </div>
-                            </label>
-
-                            <!-- Option 2: Influenza (Flu) - NEWLY ADDED -->
-                            <label class="cursor-pointer">
-                                <input type="radio" name="pathogenType" value="Influenza (ไข้หวัดใหญ่)" class="sr-only" required onchange="toggleFluSubtype()">
-                                <div class="radio-card p-4 rounded-2xl border border-sky-200 bg-sky-50/30 hover:border-sky-400 transition flex items-start gap-3.5 relative">
-                                    <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
-                                        <i data-lucide="stethoscope" class="w-5 h-5"></i>
-                                    </div>
-                                    <div>
-                                        <div class="flex items-center gap-2">
-                                            <span class="font-bold text-sky-900 text-sm">Influenza (ไข้หวัดใหญ่ / Flu)</span>
-                                            <span class="px-2 py-0.5 text-[10px] font-bold bg-sky-600 text-white rounded-full">เพิ่มใหม่</span>
-                                        </div>
-                                        <span class="text-xs text-slate-600 block mt-0.5">ตรวจ Influenza Rapid Test / PCR (Flu A / Flu B)</span>
-                                    </div>
-                                </div>
-                            </label>
-
-                            <!-- Option 3: Co-infection / Combo Test -->
-                            <label class="cursor-pointer">
-                                <input type="radio" name="pathogenType" value="ตรวจชุดรวม COVID-19 + Flu (Combo Test)" class="sr-only" required onchange="toggleFluSubtype()">
-                                <div class="radio-card p-4 rounded-2xl border border-slate-200 hover:border-sky-300 transition flex items-start gap-3.5">
-                                    <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 mt-0.5">
-                                        <i data-lucide="layers" class="w-5 h-5"></i>
-                                    </div>
-                                    <div>
-                                        <span class="font-bold text-slate-800 block text-sm">ชุดตรวจรวม COVID-19 & Flu (Combo)</span>
-                                        <span class="text-xs text-slate-500">ตรวจพร้อมกันทั้ง SARS-CoV-2 และ Influenza A/B</span>
-                                    </div>
-                                </div>
-                            </label>
-
-                            <!-- Option 4: URI / RSV / Other -->
-                            <label class="cursor-pointer">
-                                <input type="radio" name="pathogenType" value="การติดเชื้อทางเดินหายใจอื่น ๆ / ยังไม่ทราบเชื้อ (URI / RSV)" class="sr-only" required onchange="toggleFluSubtype()">
-                                <div class="radio-card p-4 rounded-2xl border border-slate-200 hover:border-sky-300 transition flex items-start gap-3.5">
-                                    <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0 mt-0.5">
-                                        <i data-lucide="microscope" class="w-5 h-5"></i>
-                                    </div>
-                                    <div>
-                                        <span class="font-bold text-slate-800 block text-sm">URI / RSV / อื่น ๆ (ไม่พบเชื้อจำเพาะ)</span>
-                                        <span class="text-xs text-slate-500">ไข้หวัดทั่วไป หลอดลมอักเสบ หรือรอผลยืนยัน</span>
-                                    </div>
-                                </div>
-                            </label>
-                        </div>
-                    </div>
-
-                    <!-- Conditional Sub-panel for Influenza (Flu) Subtype -->
-                    <div id="fluSubtypePanel" class="hidden mb-6 p-4 sm:p-5 rounded-2xl bg-sky-50 border border-sky-200 fade-in">
-                        <label class="block text-sm font-bold text-sky-900 mb-2.5 flex items-center gap-2">
-                            <i data-lucide="dna" class="w-4 h-4 text-sky-600"></i>
-                            <span>ระบุสายพันธุ์ไข้หวัดใหญ่ (Influenza Subtype)</span>
-                        </label>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                            <label class="cursor-pointer">
-                                <input type="radio" name="fluSubtype" value="Influenza A (Flu A)" class="sr-only">
-                                <div class="radio-card bg-white p-3 rounded-xl border border-sky-200 text-center text-sm font-medium text-slate-700">
-                                    Influenza A (Flu A)
-                                </div>
-                            </label>
-                            <label class="cursor-pointer">
-                                <input type="radio" name="fluSubtype" value="Influenza B (Flu B)" class="sr-only">
-                                <div class="radio-card bg-white p-3 rounded-xl border border-sky-200 text-center text-sm font-medium text-slate-700">
-                                    Influenza B (Flu B)
-                                </div>
-                            </label>
-                            <label class="cursor-pointer">
-                                <input type="radio" name="fluSubtype" value="ไม่ระบุสายพันธุ์ / ผลลบ" class="sr-only">
-                                <div class="radio-card bg-white p-3 rounded-xl border border-sky-200 text-center text-sm font-medium text-slate-700">
-                                    ไม่ระบุสายพันธุ์ / ผลลบ
-                                </div>
-                            </label>
-                        </div>
-                    </div>
-
-                    <!-- ผลการตรวจ & วิธีตรวจ & วันที่ตรวจ -->
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div>
-                            <label for="testResult" class="block text-sm font-medium text-slate-700 mb-1.5">
-                                2. ผลการตรวจ (Test Result) <span class="text-rose-500">*</span>
-                            </label>
-                            <select id="testResult" name="testResult" required onchange="updateClinicalGuidance()"
-                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
-                                <option value="">-- เลือกผลการตรวจ --</option>
-                                <option value="Positive (พบเชื้อ / ผลบวก)">🔴 Positive (พบเชื้อ / ผลบวก)</option>
-                                <option value="Negative (ไม่พบเชื้อ / ผลลบ)">🟢 Negative (ไม่พบเชื้อ / ผลลบ)</option>
-                                <option value="Pending (รอผลตรวจทางห้องปฏิบัติการ)">🟡 Pending (รอผลตรวจ)</option>
-                                <option value="Not Tested (ยังไม่ได้รับการตรวจ)">⚪ Not Tested (ยังไม่ได้ตรวจ)</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label for="testMethod" class="block text-sm font-medium text-slate-700 mb-1.5">
-                                3. วิธีการตรวจ (Test Method)
-                            </label>
-                            <select id="testMethod" name="testMethod"
-                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
-                                <option value="Rapid Antigen Test (ATK / Rapid Flu)">Rapid Antigen Test (ATK / Rapid Flu)</option>
-                                <option value="RT-PCR / Molecular">RT-PCR / Molecular</option>
-                                <option value="แพทย์วินิจฉัยจากอาการทางคลินิก">แพทย์วินิจฉัยจากอาการทางคลินิก</option>
-                                <option value="ยังไม่ได้ตรวจ">ยังไม่ได้ตรวจ</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label for="testDate" class="block text-sm font-medium text-slate-700 mb-1.5">
-                                4. วันที่ทำการตรวจ
-                            </label>
-                            <input type="date" id="testDate" name="testDate"
-                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
-                        </div>
-                    </div>
-
-                    <!-- Dynamic Clinical Advisory Banner -->
-                    <div id="clinicalAdvisory" class="hidden mt-5 p-4 rounded-2xl border text-sm fade-in"></div>
-                </section>
-
-                <!-- SECTION 4: การปฏิบัติงาน การรักษา และวัคซีน (Work Status & Vaccination) -->
-                <section class="bg-white rounded-3xl p-6 sm:p-8 border border-sky-100 card-shadow">
-                    <div class="flex items-center gap-3 pb-4 mb-6 border-b border-slate-100">
-                        <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center font-bold text-sm">4</div>
-                        <div>
-                            <h3 class="text-lg font-bold text-slate-800">สถานะการปฏิบัติงานและการรับวัคซีน</h3>
-                            <p class="text-xs text-slate-500">ข้อมูลประกอบการพิจารณาวันลาป่วยและการบริหารอัตรากำลังของหน่วยงาน</p>
+                            <h3 class="text-lg font-bold text-slate-800">ข้อมูลการติดเชื้อโควิด-19</h3>
+                            <p class="text-xs text-slate-500">รายละเอียดวันที่ตรวจพบเชื้อ การสัมผัส และการรักษา</p>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                        <!-- สถานะการปฏิบัติงาน -->
+                        <!-- วันที่ ATK positive (L) -->
                         <div>
-                            <label for="workStatus" class="block text-sm font-medium text-slate-700 mb-1.5">
-                                สถานะการปฏิบัติงานปัจจุบัน <span class="text-rose-500">*</span>
-                            </label>
-                            <select id="workStatus" name="workStatus" required
+                            <label for="atkPositiveDate" class="block text-sm font-medium text-slate-700 mb-1.5">วันที่ ATK positive <span class="text-rose-500">*</span></label>
+                            <input type="date" id="atkPositiveDate" name="atkPositiveDate" required
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
-                                <option value="หยุดปฏิบัติงาน / ลาป่วยพักรักษาตัวที่บ้าน (Home Isolation)">หยุดปฏิบัติงาน / ลาป่วยพักรักษาตัวที่บ้าน</option>
-                                <option value="เข้ารับการรักษาเป็นผู้ป่วยใน (Admit)">เข้ารับการรักษาเป็นผู้ป่วยใน (Admit)</option>
-                                <option value="ปฏิบัติงานตามปกติ (สวมหน้ากากอนามัยเข้มงวด)">ปฏิบัติงานตามปกติ (ไม่มีอาการ / ผลลบ)</option>
-                                <option value="ปฏิบัติงานแบบ Work From Home (WFH)">ปฏิบัติงานแบบ Work From Home (WFH)</option>
+                        </div>
+
+                        <!-- วันที่ PCR Detected (O) -->
+                        <div>
+                            <label for="pcrDate" class="block text-sm font-medium text-slate-700 mb-1.5">วันที่ PCR Detected <span class="text-slate-400 text-xs">(ถ้ามี)</span></label>
+                            <input type="date" id="pcrDate" name="pcrDate"
+                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
+                        </div>
+
+                        <!-- สัมผัสเชื้อจาก (M) -->
+                        <div>
+                            <label for="exposureFrom" class="block text-sm font-medium text-slate-700 mb-1.5">สัมผัสเชื้อจาก <span class="text-rose-500">*</span></label>
+                            <select id="exposureFrom" name="exposureFrom" required
+                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
+                                <option value="">-- เลือกแหล่งสัมผัส --</option>
+                                <option value="ชุมชน">ชุมชน</option>
+                                <option value="ครอบครัว">ครอบครัว</option>
+                                <option value="เพื่อนร่วมงาน">เพื่อนร่วมงาน</option>
+                                <option value="ผู้ป่วย">ผู้ป่วย</option>
+                                <option value="ไม่ทราบ">ไม่ทราบ</option>
+                                <option value="ไม่แน่ใจ">ไม่แน่ใจ</option>
                             </select>
                         </div>
 
-                        <!-- ประวัติการรับวัคซีนไข้หวัดใหญ่ประจำปี -->
+                        <!-- ชื่อผู้ป่วยที่สัมผัส/HN (N) -->
                         <div>
-                            <label for="fluVaccine" class="block text-sm font-medium text-slate-700 mb-1.5">
-                                ประวัติรับวัคซีนป้องกันไข้หวัดใหญ่ (Flu Vaccine) ในรอบ 1 ปี <span class="text-rose-500">*</span>
-                            </label>
-                            <select id="fluVaccine" name="fluVaccine" required
+                            <label for="contactPatient" class="block text-sm font-medium text-slate-700 mb-1.5">ชื่อผู้ป่วยที่สัมผัส / HN <span class="text-slate-400 text-xs">(ถ้ามี)</span></label>
+                            <input type="text" id="contactPatient" name="contactPatient" placeholder="เช่น ชื่อผู้ป่วย หรือ HN 0000000"
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
-                                <option value="ได้รับวัคซีนไข้หวัดใหญ่ประจำปีแล้ว">ได้รับวัคซีนไข้หวัดใหญ่ประจำปีแล้ว</option>
-                                <option value="ยังไม่ได้รับวัคซีนไข้หวัดใหญ่ในปีนี้">ยังไม่ได้รับวัคซีนไข้หวัดใหญ่ในปีนี้</option>
-                                <option value="ไม่แน่ใจ / จำไม่ได้">ไม่แน่ใจ / จำไม่ได้</option>
+                        </div>
+
+                        <!-- สถานที่รักษา (P) -->
+                        <div>
+                            <label for="treatmentPlace" class="block text-sm font-medium text-slate-700 mb-1.5">สถานที่รักษา</label>
+                            <select id="treatmentPlace" name="treatmentPlace"
+                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
+                                <option value="">-- ไม่ระบุ --</option>
+                                <option value="HI">HI (Home Isolation)</option>
+                                <option value="OPSI">OPSI</option>
                             </select>
                         </div>
 
-                        <!-- หมายเหตุเพิ่มเติม / ยาต้านไวรัสที่ได้รับ -->
+                        <!-- ยาที่ได้รับ (Q) -->
+                        <div>
+                            <label for="medication" class="block text-sm font-medium text-slate-700 mb-1.5">ยาที่ได้รับ</label>
+                            <select id="medication" name="medication"
+                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
+                                <option value="">-- ไม่ระบุ --</option>
+                                <option value="Molnupiravir">Molnupiravir</option>
+                                <option value="Favipiravir">Favipiravir</option>
+                                <option value="ไม่ได้รับยา">ไม่ได้รับยา</option>
+                            </select>
+                        </div>
+
+                        <!-- ครั้งที่ติดเชื้อ (R) -->
                         <div class="sm:col-span-2">
-                            <label for="notes" class="block text-sm font-medium text-slate-700 mb-1.5">
-                                รายละเอียดเพิ่มเติม (เช่น ชื่อยาต้านไวรัสที่ได้รับ Oseltamivir / Favipiravir / ช่วงวันที่แพทย์สั่งหยุดงาน)
-                            </label>
-                            <textarea id="notes" name="notes" rows="3" placeholder="ระบุรายละเอียดเพิ่มเติม (ถ้ามี)..."
-                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition"></textarea>
+                            <label for="infectionEpisode" class="block text-sm font-medium text-slate-700 mb-1.5">ครั้งที่ติดเชื้อ <span class="text-rose-500">*</span></label>
+                            <select id="infectionEpisode" name="infectionEpisode" required
+                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
+                                <option value="">-- เลือกครั้งที่ติดเชื้อ --</option>
+                                <option value="ครั้งที่ 1">ครั้งที่ 1</option>
+                                <option value="ครั้งที่ 2">ครั้งที่ 2</option>
+                                <option value="ครั้งที่ 3">ครั้งที่ 3</option>
+                                <option value="ครั้งที่ 4">ครั้งที่ 4</option>
+                            </select>
                         </div>
-                    </div>
-
-                    <!-- คำรับรองความถูกต้อง -->
-                    <div class="mt-6 pt-5 border-t border-slate-100">
-                        <label class="flex items-start gap-3 cursor-pointer">
-                            <input type="checkbox" id="consentCheck" required class="mt-1 w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500">
-                            <span class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                                ข้าพเจ้าขอรับรองว่าข้อมูลข้างต้นเป็นความจริงทุกประการ และยินยอมให้หน่วยควบคุมและป้องกันการติดเชื้อ (IC) และหน่วยอาชีวอนามัย นำข้อมูลไปใช้ในการเฝ้าระวังและดูแลสุขภาพบุคลากรตามมาตรฐานความปลอดภัย
-                            </span>
-                        </label>
                     </div>
                 </section>
 
-                <!-- Action Buttons -->
-                <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-2 pb-10">
-                    <button type="button" onclick="resetForm()" class="w-full sm:w-auto px-6 py-3 rounded-2xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 font-medium text-sm transition flex items-center justify-center gap-2">
-                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                        <span>ล้างข้อมูลฟอร์ม</span>
-                    </button>
-                    <button type="submit" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 text-white font-semibold text-sm shadow-lg shadow-sky-600/25 transition transform active:scale-[0.99] flex items-center justify-center gap-2">
-                        <i data-lucide="send" class="w-4 h-4"></i>
-                        <span>ส่งรายงานข้อมูลสุขภาพ</span>
-                    </button>
-                </div>
+                <!-- Consent + Submit -->
+                <section class="bg-white rounded-3xl p-6 sm:p-8 border border-sky-100 card-shadow">
+                    <label class="flex items-start gap-3 cursor-pointer mb-6">
+                        <input type="checkbox" id="consentCheck" class="mt-1 w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500">
+                        <span class="text-sm text-slate-600">ข้าพเจ้าขอรับรองว่าข้อมูลข้างต้นเป็นความจริง และยินยอมให้หน่วยควบคุมการติดเชื้อ (IC) นำข้อมูลไปใช้เพื่อการเฝ้าระวังและควบคุมโรคตามหลัก PDPA <span class="text-rose-500">*</span></span>
+                    </label>
+                    <div class="flex flex-col sm:flex-row sm:justify-end gap-3">
+                        <button type="button" onclick="resetForm()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold text-sm transition flex items-center justify-center gap-2">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            <span>ล้างข้อมูลฟอร์ม</span>
+                        </button>
+                        <button type="submit" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 text-white font-semibold text-sm shadow-lg shadow-sky-600/25 transition transform active:scale-[0.99] flex items-center justify-center gap-2">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            <span>ส่งรายงานข้อมูล</span>
+                        </button>
+                    </div>
+                </section>
             </form>
         </div>
 
@@ -556,7 +327,7 @@
                 <div>
                     <span class="text-xs font-semibold text-sky-600 uppercase tracking-wider">IC Surveillance Overview</span>
                     <h2 class="text-xl sm:text-2xl font-bold text-slate-800 mt-0.5">สรุปข้อมูลการรายงานตนเองของบุคลากร</h2>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-1">ติดตามจำนวนผู้ติดเชื้อ COVID-19, ไข้หวัดใหญ่ (Flu) และประวัติการส่งรายงาน</p>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">ติดตามจำนวนการรายงานติดเชื้อโควิด-19 ของเจ้าหน้าที่ จำแนกตามกลุ่มภารกิจและการติดเชื้อซ้ำ</p>
                 </div>
                 <div class="flex items-center gap-2.5">
                     <button type="button" onclick="exportCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 text-xs sm:text-sm font-semibold transition flex items-center gap-2">
@@ -585,35 +356,35 @@
 
                 <div class="bg-white rounded-2xl p-5 border border-sky-100 card-shadow">
                     <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-medium text-slate-500">ผลบวก (Positive)</span>
-                        <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
-                            <i data-lucide="alert-circle" class="w-4 h-4"></i>
+                        <span class="text-xs font-medium text-slate-500">รายงานปีนี้</span>
+                        <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                            <i data-lucide="calendar" class="w-4 h-4"></i>
                         </span>
                     </div>
-                    <div id="kpi-positive" class="text-2xl sm:text-3xl font-bold text-rose-600">0</div>
-                    <span class="text-[11px] text-slate-400">ต้องเฝ้าระวัง / หยุดงาน</span>
+                    <div id="kpi-year" class="text-2xl sm:text-3xl font-bold text-blue-600">0</div>
+                    <span class="text-[11px] text-slate-400">ปีปัจจุบัน (พ.ศ.)</span>
                 </div>
 
                 <div class="bg-white rounded-2xl p-5 border border-sky-100 card-shadow">
                     <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-medium text-slate-500">ไข้หวัดใหญ่ (Flu)</span>
+                        <span class="text-xs font-medium text-slate-500">ติดเชื้อซ้ำ</span>
+                        <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+                            <i data-lucide="repeat" class="w-4 h-4"></i>
+                        </span>
+                    </div>
+                    <div id="kpi-repeat" class="text-2xl sm:text-3xl font-bold text-rose-600">0</div>
+                    <span class="text-[11px] text-slate-400">ครั้งที่ 2 ขึ้นไป</span>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-sky-100 card-shadow">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-medium text-slate-500">กลุ่มการพยาบาล</span>
                         <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
                             <i data-lucide="stethoscope" class="w-4 h-4"></i>
                         </span>
                     </div>
-                    <div id="kpi-flu" class="text-2xl sm:text-3xl font-bold text-indigo-600">0</div>
-                    <span class="text-[11px] text-slate-400">Influenza A / B / Combo</span>
-                </div>
-
-                <div class="bg-white rounded-2xl p-5 border border-sky-100 card-shadow">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-medium text-slate-500">COVID-19</span>
-                        <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-                            <i data-lucide="shield-alert" class="w-4 h-4"></i>
-                        </span>
-                    </div>
-                    <div id="kpi-covid" class="text-2xl sm:text-3xl font-bold text-blue-600">0</div>
-                    <span class="text-[11px] text-slate-400">รายงานกลุ่ม SARS-CoV-2</span>
+                    <div id="kpi-nursing" class="text-2xl sm:text-3xl font-bold text-indigo-600">0</div>
+                    <span class="text-[11px] text-slate-400">กลุ่มภารกิจด้านการพยาบาล</span>
                 </div>
             </div>
 
@@ -623,7 +394,7 @@
                     <h3 class="text-base sm:text-lg font-bold text-slate-800">รายการบันทึกการรายงานล่าสุด</h3>
                     <div class="relative w-full sm:w-64">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="searchInput" oninput="renderDashboard()" placeholder="ค้นหาชื่อ, แผนก, เชื้อ..."
+                        <input type="text" id="searchInput" oninput="renderDashboard()" placeholder="ค้นหาชื่อ, หน่วยงาน, ตำแหน่ง..."
                             class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:border-sky-500 outline-none">
                     </div>
                 </div>
@@ -652,7 +423,7 @@
                 <i data-lucide="heart-handshake" class="w-4 h-4 text-sky-600"></i>
                 <span>หน่วยควบคุมและป้องกันการติดเชื้อ (Infection Control Unit) & อาชีวอนามัย</span>
             </div>
-            <span>Respiratory Infection Self-Reporting System (COVID-19 & Flu)</span>
+            <span>COVID-19 Staff Self-Reporting System</span>
         </div>
     </footer>
 
@@ -666,54 +437,51 @@
         const APPS_SCRIPT_URL = '';
 
         // In-memory state pre-populated with realistic sample records for immediate demonstration
+        // ข้อมูลตัวอย่าง (สมมติ) สำหรับสาธิตเท่านั้น — เมื่อเชื่อม Apps Script แล้วจะถูกแทนที่ด้วยข้อมูลจริงจากชีต
         let reports = [
             {
-                id: 'REP-2026-001',
-                reportDate: new Date().toISOString().split('T')[0],
-                staffId: 'STF-650892',
-                fullName: 'พว. ณัฐธิดา วงศ์สุวรรณ',
-                position: 'พยาบาลวิชาชีพ',
-                department: 'หอผู้ป่วยอายุรกรรมหญิง 2',
-                phone: '089-456-7812',
-                symptoms: ['ไข้สูง / รู้สึกตัวร้อน (≥ 37.5°C)', 'ไอแห้ง / ไอมีเสมหะ', 'ปวดเมื่อยกล้ามเนื้อ / ปวดศีรษะ / อ่อนเพลีย'],
-                onsetDate: new Date().toISOString().split('T')[0],
-                exposureHistory: 'สัมผัสผู้ป่วยในหอผู้ป่วย/ขณะปฏิบัติงาน (สวม PPE ครบถ้วน)',
-                pathogenType: 'Influenza (ไข้หวัดใหญ่)',
-                fluSubtype: 'Influenza A (Flu A)',
-                testResult: 'Positive (พบเชื้อ / ผลบวก)',
-                testMethod: 'Rapid Antigen Test (ATK / Rapid Flu)',
-                testDate: new Date().toISOString().split('T')[0],
-                workStatus: 'หยุดปฏิบัติงาน / ลาป่วยพักรักษาตัวที่บ้าน (Home Isolation)',
-                fluVaccine: 'ได้รับวัคซีนไข้หวัดใหญ่ประจำปีแล้ว',
-                notes: 'ได้รับยา Oseltamivir 75 mg 1x2 pc 5 วัน แพทย์ให้หยุดพัก 5 วัน'
+                timestamp: '2/5/2025, 13:21:45', month: 'พฤษภาคม', year: '2568',
+                fullName: 'ตัวอย่าง ก (ข้อมูลสมมติ)', age: '28',
+                unit: 'ICU', department: 'ICU', workGroup: '', missionGroup: 'กลุ่มภารกิจด้านการพยาบาล',
+                position: 'พยาบาลวิชาชีพ', covidVaccineDoses: '2 เข็ม', atkPositiveDate: '1/5/2568',
+                exposureFrom: 'เพื่อนร่วมงาน', contactPatient: '', pcrDate: '',
+                treatmentPlace: 'HI', medication: 'Molnupiravir', infectionEpisode: 'ครั้งที่ 1'
             },
             {
-                id: 'REP-2026-002',
-                reportDate: new Date().toISOString().split('T')[0],
-                staffId: 'STF-661045',
-                fullName: 'นพ. ธนภัทร เจริญกิจ',
-                position: 'แพทย์ / ทันตแพทย์',
-                department: 'แผนกผู้ป่วยนอก (OPD)',
-                phone: '081-234-9988',
-                symptoms: ['เจ็บคอ / คอแห้ง', 'มีน้ำมูก / คัดจมูก'],
-                onsetDate: new Date().toISOString().split('T')[0],
-                exposureHistory: 'ไม่มีประวัติสัมผัสผู้ป่วยยืนยัน',
-                pathogenType: 'ตรวจชุดรวม COVID-19 + Flu (Combo Test)',
-                fluSubtype: 'ไม่ระบุสายพันธุ์ / ผลลบ',
-                testResult: 'Negative (ไม่พบเชื้อ / ผลลบ)',
-                testMethod: 'Rapid Antigen Test (ATK / Rapid Flu)',
-                testDate: new Date().toISOString().split('T')[0],
-                workStatus: 'ปฏิบัติงานตามปกติ (สวมหน้ากากอนามัยเข้มงวด)',
-                fluVaccine: 'ได้รับวัคซีนไข้หวัดใหญ่ประจำปีแล้ว',
-                notes: 'ตรวจคัดกรอง Combo Test ก่อนขึ้นตรวจ OPD ผลลบทั้ง COVID-19 และ Flu A/B'
+                timestamp: '28/4/2025, 10:20:46', month: 'เมษายน', year: '2568',
+                fullName: 'ตัวอย่าง ข (ข้อมูลสมมติ)', age: '45',
+                unit: 'เภสัชกรรม', department: 'เภสัชกรรม', workGroup: '', missionGroup: 'กลุ่มภารกิจทุติยภูมิ และตติยภูมิ',
+                position: 'เภสัชกร', covidVaccineDoses: '4 เข็ม', atkPositiveDate: '16/4/2568',
+                exposureFrom: 'ชุมชน', contactPatient: '', pcrDate: '',
+                treatmentPlace: '', medication: 'Favipiravir', infectionEpisode: 'ครั้งที่ 2'
             }
         ];
 
-        // Set default dates to today on load
+        // Standard department (หน่วยงานมาตรฐาน) options — from the existing Google Form
+        const DEPARTMENTS = [
+            'กลุ่มการพยาบาล','ER','ICU','Stroke unit','OPD1','OPD2','อญ','อช','ศช','ศญ',
+            'ไตเทียม','สูติกรรม','วิสัญญี','เคมีบำบัด','ห้องส่องกระเพาะ','CSSD','ศูนย์เปล',
+            'พิเศษ6/1-2','พิเศษ6/3-4','ทันตกรรม','พยาธิวิทยาคลินิก','งานรังสีวิทยา','เภสัชกรรม',
+            'เวชกรรมฟื้นฟู','อาชีวอนามัย','สำนักงานแพทย์','จิตเวชและยาเสพติด','วสค','สังคมสงเคราะห์',
+            'โภชนศาสตร์','งานประกันสุขภาพ','งานวิชาการ','ICT','อำนวยการ','งานบริหาร','การเงิน',
+            'งานบัญชี','งานทรัพยากรบุคคล','งานแผนนโยบาย','ศูนย์จำหน่าย','ศูนย์สะอาด','งานซักฟอก',
+            'งานสนาม','อื่นๆ'
+        ];
+
+        function populateDepartments() {
+            const sel = document.getElementById('department');
+            DEPARTMENTS.forEach(d => {
+                const o = document.createElement('option');
+                o.value = d; o.textContent = d;
+                sel.appendChild(o);
+            });
+        }
+
+        // Set default date (ATK positive) to today on load
         window.addEventListener('DOMContentLoaded', () => {
             const today = new Date().toISOString().split('T')[0];
-            document.getElementById('reportDate').value = today;
-            document.getElementById('testDate').value = today;
+            document.getElementById('atkPositiveDate').value = today;
+            populateDepartments();
             updateDashboardCounters();
             loadReports();
         });
@@ -746,92 +514,6 @@
             });
             return res.json();
         }
-
-        // Toggle Flu Subtype selection panel when Influenza or Combo is selected
-        function toggleFluSubtype() {
-            const selected = document.querySelector('input[name="pathogenType"]:checked');
-            const panel = document.getElementById('fluSubtypePanel');
-            if (selected && (selected.value.includes('Influenza') || selected.value.includes('Combo'))) {
-                panel.classList.remove('hidden');
-            } else {
-                panel.classList.add('hidden');
-                document.querySelectorAll('input[name="fluSubtype"]').forEach(r => r.checked = false);
-            }
-            updateClinicalGuidance();
-        }
-
-        // Show tailored IC clinical advice based on pathogen & test result
-        function updateClinicalGuidance() {
-            const pathogen = document.querySelector('input[name="pathogenType"]:checked')?.value || '';
-            const result = document.getElementById('testResult').value;
-            const advisory = document.getElementById('clinicalAdvisory');
-
-            if (!result) {
-                advisory.classList.add('hidden');
-                return;
-            }
-
-            advisory.classList.remove('hidden', 'bg-rose-50', 'border-rose-200', 'text-rose-800', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'bg-amber-50', 'border-amber-200', 'text-amber-800');
-
-            if (result.includes('Positive')) {
-                advisory.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
-                const isFlu = pathogen.includes('Influenza') || pathogen.includes('Combo');
-                advisory.innerHTML = `
-                    <div class="flex items-start gap-3">
-                        <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5"></i>
-                        <div>
-                            <p class="font-bold">คำแนะนำแนวทางปฏิบัติ (ผลตรวจพบเชื้อ Positive):</p>
-                            <p class="text-xs mt-1 leading-relaxed">
-                                ${isFlu 
-                                    ? '1) กรณีติดเชื้อไข้หวัดใหญ่ (Influenza) แนะนำให้หยุดปฏิบัติงานอย่างน้อย 5 วัน หรือจนกว่าไข้จะลงอย่างน้อย 24 ชั่วโมงโดยไม่ใช้ยาลดไข้<br>2) พิจารณารับยาต้านไวรัส (Oseltamivir) ตามดุลยพินิจแพทย์ และแจ้งหัวหน้าหน่วยงานทันที' 
-                                    : '1) กรณีติดเชื้อ COVID-19 ให้หยุดปฏิบัติงานและแยกกักตัวตามแนวทางของโรงพยาบาล (อย่างน้อย 5 วัน)<br>2) แจ้งหัวหน้าหน่วยงานและหน่วยควบคุมการติดเชื้อ (IC) เพื่อประเมินผู้สัมผัสเสี่ยงในหน่วยงาน'}
-                            </p>
-                        </div>
-                    </div>
-                `;
-            } else if (result.includes('Negative')) {
-                advisory.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
-                advisory.innerHTML = `
-                    <div class="flex items-start gap-3">
-                        <i data-lucide="shield-check" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
-                        <div>
-                            <p class="font-bold">คำแนะนำแนวทางปฏิบัติ (ผลตรวจไม่พบเชื้อ Negative):</p>
-                            <p class="text-xs mt-1 leading-relaxed">
-                                หากยังมีอาการระบบทางเดินหายใจ แนะนำให้สวมหน้ากากอนามัยตลอดเวลาขณะปฏิบัติงาน ล้างมือบ่อยๆ และตรวจซ้ำใน 24-48 ชั่วโมงหากอาการไม่ดีขึ้น
-                            </p>
-                        </div>
-                    </div>
-                `;
-            } else {
-                advisory.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-800');
-                advisory.innerHTML = `
-                    <div class="flex items-start gap-3">
-                        <i data-lucide="clock" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
-                        <div>
-                            <p class="font-bold">อยู่ระหว่างรอผลหรือยังไม่ได้ตรวจคัดกรอง:</p>
-                            <p class="text-xs mt-1 leading-relaxed">
-                                กรุณาสวมหน้ากากอนามัยทางการแพทย์อย่างเคร่งครัด หลีกเลี่ยงการรับประทานอาหารร่วมกับผู้อื่น และอัปเดตผลตรวจอีกครั้งเมื่อทราบผล
-                            </p>
-                        </div>
-                    </div>
-                `;
-            }
-            lucide.createIcons();
-        }
-
-        // Handle "No symptoms" mutually exclusive checkbox convenience
-        document.getElementById('noSymptomCb').addEventListener('change', function() {
-            if (this.checked) {
-                document.querySelectorAll('.symptom-cb').forEach(cb => cb.checked = false);
-            }
-        });
-        document.querySelectorAll('.symptom-cb').forEach(cb => {
-            cb.addEventListener('change', function() {
-                if (this.checked) {
-                    document.getElementById('noSymptomCb').checked = false;
-                }
-            });
-        });
 
         // Custom Modal Helper
         function showModal({ type = 'success', title, message, actions }) {
@@ -881,20 +563,25 @@
         document.getElementById('selfReportForm').addEventListener('submit', function(e) {
             e.preventDefault();
 
-            const reportDate = document.getElementById('reportDate').value;
-            const staffId = document.getElementById('staffId').value.trim();
             const fullName = document.getElementById('fullName').value.trim();
-            const position = document.getElementById('position').value;
-            const department = document.getElementById('department').value.trim();
-            const phone = document.getElementById('phone').value.trim();
-            const pathogenRadio = document.querySelector('input[name="pathogenType"]:checked');
-            const testResult = document.getElementById('testResult').value;
+            const age = document.getElementById('age').value.trim();
+            const unit = document.getElementById('unit').value.trim();
+            const department = document.getElementById('department').value;
+            const workGroup = document.getElementById('workGroup').value.trim();
+            const missionGroup = document.getElementById('missionGroup').value;
+            const position = document.getElementById('position').value.trim();
+            const covidVaccineDoses = document.getElementById('covidVaccineDoses').value;
+            const atkPositiveDate = document.getElementById('atkPositiveDate').value;
+            const exposureFrom = document.getElementById('exposureFrom').value;
+            const contactPatient = document.getElementById('contactPatient').value.trim();
+            const pcrDate = document.getElementById('pcrDate').value;
+            const treatmentPlace = document.getElementById('treatmentPlace').value;
+            const medication = document.getElementById('medication').value;
+            const infectionEpisode = document.getElementById('infectionEpisode').value;
             const consent = document.getElementById('consentCheck').checked;
 
-            const checkedSymptoms = Array.from(document.querySelectorAll('input[name="symptoms"]:checked')).map(cb => cb.value);
-
             // Validation
-            if (!reportDate || !staffId || !fullName || !position || !department || !phone) {
+            if (!fullName || !age || !unit || !department || !missionGroup || !position || !covidVaccineDoses) {
                 showModal({
                     type: 'error',
                     title: 'กรุณากรอกข้อมูลทั่วไปให้ครบถ้วน',
@@ -904,21 +591,11 @@
                 return;
             }
 
-            if (checkedSymptoms.length === 0) {
+            if (!atkPositiveDate || !exposureFrom || !infectionEpisode) {
                 showModal({
                     type: 'error',
-                    title: 'กรุณาระบุอาการแสดง',
-                    message: 'โปรดเลือกอาการอย่างน้อย 1 ข้อ หรือเลือก "ไม่มีอาการผิดปกติ" ในส่วนที่ 2',
-                    actions: [{ label: 'ตกลง', primary: true }]
-                });
-                return;
-            }
-
-            if (!pathogenRadio || !testResult) {
-                showModal({
-                    type: 'error',
-                    title: 'กรุณาระบุข้อมูลการตรวจเชื้อ',
-                    message: 'โปรดเลือกประเภทการติดเชื้อ (COVID-19 / Influenza / อื่นๆ) และผลการตรวจในส่วนที่ 3',
+                    title: 'กรุณาระบุข้อมูลการติดเชื้อ',
+                    message: 'โปรดกรอกวันที่ ATK positive, แหล่งที่สัมผัสเชื้อ และครั้งที่ติดเชื้อ ในส่วนที่ 2',
                     actions: [{ label: 'ตกลง', primary: true }]
                 });
                 return;
@@ -934,27 +611,27 @@
                 return;
             }
 
-            const fluSubtype = document.querySelector('input[name="fluSubtype"]:checked')?.value || '-';
+            const THAI_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const timestamp = `${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}, ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+            // แปลงวันที่ yyyy-mm-dd (จาก input) -> d/m/yyyy ให้ตรงรูปแบบในชีตเดิม
+            const toDMY = iso => {
+                if (!iso) return '';
+                const [y, m, d] = iso.split('-');
+                return `${parseInt(d, 10)}/${parseInt(m, 10)}/${y}`;
+            };
 
             const newReport = {
-                id: 'REP-' + new Date().getFullYear() + '-' + String(reports.length + 1).padStart(3, '0'),
-                reportDate,
-                staffId,
-                fullName,
-                position,
-                department,
-                phone,
-                symptoms: checkedSymptoms,
-                onsetDate: document.getElementById('onsetDate').value || '-',
-                exposureHistory: document.getElementById('exposureHistory').value,
-                pathogenType: pathogenRadio.value,
-                fluSubtype,
-                testResult,
-                testMethod: document.getElementById('testMethod').value,
-                testDate: document.getElementById('testDate').value || '-',
-                workStatus: document.getElementById('workStatus').value,
-                fluVaccine: document.getElementById('fluVaccine').value,
-                notes: document.getElementById('notes').value.trim() || '-'
+                timestamp,
+                month: THAI_MONTHS[now.getMonth()],
+                year: String(now.getFullYear() + 543),
+                fullName, age, unit, department, workGroup, missionGroup, position,
+                covidVaccineDoses,
+                atkPositiveDate: toDMY(atkPositiveDate),
+                exposureFrom, contactPatient,
+                pcrDate: toDMY(pcrDate),
+                treatmentPlace, medication, infectionEpisode
             };
 
             reports.unshift(newReport);
@@ -984,7 +661,7 @@
             showModal({
                 type: 'success',
                 title: 'บันทึกการรายงานสำเร็จ!',
-                message: `ระบบได้รับข้อมูลของ <strong>${fullName}</strong> (${newReport.id}) เรียบร้อยแล้ว<br><span class="text-xs text-slate-500 mt-1 block">ประเภทเชื้อ: ${newReport.pathogenType} | ผลตรวจ: ${newReport.testResult}</span>`,
+                message: `ระบบได้รับข้อมูลของ <strong>${fullName}</strong> เรียบร้อยแล้ว<br><span class="text-xs text-slate-500 mt-1 block">หน่วยงาน: ${department} | ${infectionEpisode} | ATK: ${atkPositiveDate}</span>`,
                 actions: [
                     { 
                         label: 'ดูสรุปผลในระบบ', 
@@ -1008,10 +685,7 @@
             const doReset = () => {
                 document.getElementById('selfReportForm').reset();
                 const today = new Date().toISOString().split('T')[0];
-                document.getElementById('reportDate').value = today;
-                document.getElementById('testDate').value = today;
-                document.getElementById('fluSubtypePanel').classList.add('hidden');
-                document.getElementById('clinicalAdvisory').classList.add('hidden');
+                document.getElementById('atkPositiveDate').value = today;
             };
 
             if (silent) {
@@ -1055,9 +729,10 @@
         function updateDashboardCounters() {
             document.getElementById('report-count-badge').textContent = reports.length;
             document.getElementById('kpi-total').textContent = reports.length;
-            document.getElementById('kpi-positive').textContent = reports.filter(r => r.testResult.includes('Positive')).length;
-            document.getElementById('kpi-flu').textContent = reports.filter(r => r.pathogenType.includes('Influenza') || r.pathogenType.includes('Combo')).length;
-            document.getElementById('kpi-covid').textContent = reports.filter(r => r.pathogenType.includes('COVID-19')).length;
+            const thisYear = String(new Date().getFullYear() + 543);
+            document.getElementById('kpi-year').textContent = reports.filter(r => String(r.year) === thisYear).length;
+            document.getElementById('kpi-repeat').textContent = reports.filter(r => r.infectionEpisode && r.infectionEpisode !== 'ครั้งที่ 1' && r.infectionEpisode !== '').length;
+            document.getElementById('kpi-nursing').textContent = reports.filter(r => (r.missionGroup || '').includes('การพยาบาล')).length;
         }
 
         // Render Dashboard Report Cards
@@ -1066,11 +741,12 @@
             const container = document.getElementById('recordsContainer');
             const query = document.getElementById('searchInput').value.toLowerCase().trim();
 
-            const filtered = reports.filter(r => 
-                r.fullName.toLowerCase().includes(query) ||
-                r.department.toLowerCase().includes(query) ||
-                r.staffId.toLowerCase().includes(query) ||
-                r.pathogenType.toLowerCase().includes(query)
+            const filtered = reports.filter(r =>
+                (r.fullName || '').toLowerCase().includes(query) ||
+                (r.department || '').toLowerCase().includes(query) ||
+                (r.unit || '').toLowerCase().includes(query) ||
+                (r.position || '').toLowerCase().includes(query) ||
+                (r.missionGroup || '').toLowerCase().includes(query)
             );
 
             if (filtered.length === 0) {
@@ -1084,45 +760,41 @@
                 return;
             }
 
-            container.innerHTML = filtered.map(r => {
-                const isPos = r.testResult.includes('Positive');
-                const isNeg = r.testResult.includes('Negative');
-                const badgeStyle = isPos 
-                    ? 'bg-rose-50 text-rose-700 border-rose-200' 
-                    : isNeg 
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
-                        : 'bg-amber-50 text-amber-700 border-amber-200';
+            const esc = v => String(v == null ? '' : v).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const dash = v => (v && String(v).trim() && v !== '-') ? esc(v) : '-';
 
-                const isFlu = r.pathogenType.includes('Influenza') || r.pathogenType.includes('Combo');
-                const pathogenBadge = isFlu
-                    ? 'bg-sky-100 text-sky-800'
-                    : 'bg-blue-100 text-blue-800';
+            container.innerHTML = filtered.map(r => {
+                const isRepeat = r.infectionEpisode && r.infectionEpisode !== 'ครั้งที่ 1' && r.infectionEpisode !== '';
+                const episodeBadge = isRepeat
+                    ? 'bg-rose-50 text-rose-700 border-rose-200'
+                    : 'bg-emerald-50 text-emerald-700 border-emerald-200';
 
                 return `
                     <div class="p-4 sm:p-5 rounded-2xl border border-slate-100 bg-slate-50/50 hover:bg-white hover:border-sky-200 transition">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
                             <div>
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <span class="text-xs font-bold text-sky-600">${r.id}</span>
-                                    <span class="font-bold text-slate-800 text-sm sm:text-base">${r.fullName}</span>
-                                    <span class="text-xs text-slate-500">(${r.staffId})</span>
+                                    <span class="font-bold text-slate-800 text-sm sm:text-base">${esc(r.fullName)}</span>
+                                    <span class="text-xs text-slate-500">อายุ ${dash(r.age)} ปี</span>
                                 </div>
-                                <p class="text-xs text-slate-500 mt-0.5">${r.position} • <span class="font-medium text-slate-700">${r.department}</span> • วันที่รายงาน: ${r.reportDate}</p>
+                                <p class="text-xs text-slate-500 mt-0.5">${dash(r.position)} • <span class="font-medium text-slate-700">${dash(r.unit)}</span> (${dash(r.department)}) • ${dash(r.month)} ${dash(r.year)}</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold ${pathogenBadge}">
-                                    ${r.pathogenType}${r.fluSubtype && r.fluSubtype !== '-' ? ' (' + r.fluSubtype + ')' : ''}
+                                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-100 text-sky-800">
+                                    ${dash(r.missionGroup)}
                                 </span>
-                                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${badgeStyle}">
-                                    ${r.testResult}
+                                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${episodeBadge}">
+                                    ${dash(r.infectionEpisode)}
                                 </span>
                             </div>
                         </div>
                         <div class="pt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600">
-                            <div><span class="font-semibold text-slate-700">อาการ:</span> ${r.symptoms.join(', ')}</div>
-                            <div><span class="font-semibold text-slate-700">สถานะงาน:</span> ${r.workStatus}</div>
-                            <div><span class="font-semibold text-slate-700">วัคซีน Flu:</span> ${r.fluVaccine}</div>
-                            <div><span class="font-semibold text-slate-700">หมายเหตุ:</span> ${r.notes}</div>
+                            <div><span class="font-semibold text-slate-700">วันที่ ATK positive:</span> ${dash(r.atkPositiveDate)}</div>
+                            <div><span class="font-semibold text-slate-700">วันที่ PCR Detected:</span> ${dash(r.pcrDate)}</div>
+                            <div><span class="font-semibold text-slate-700">สัมผัสเชื้อจาก:</span> ${dash(r.exposureFrom)}${r.contactPatient && r.contactPatient !== '-' ? ' (' + esc(r.contactPatient) + ')' : ''}</div>
+                            <div><span class="font-semibold text-slate-700">วัคซีนโควิด:</span> ${dash(r.covidVaccineDoses)}</div>
+                            <div><span class="font-semibold text-slate-700">สถานที่รักษา:</span> ${dash(r.treatmentPlace)}</div>
+                            <div><span class="font-semibold text-slate-700">ยาที่ได้รับ:</span> ${dash(r.medication)}</div>
                         </div>
                     </div>
                 `;
@@ -1132,12 +804,12 @@
 
         // Export CSV for IC unit reporting
         function exportCSV() {
-            const headers = ['ID', 'วันที่รายงาน', 'รหัสบุคลากร', 'ชื่อ-นามสกุล', 'ตำแหน่ง', 'หน่วยงาน', 'เบอร์โทร', 'อาการ', 'วันที่เริ่มมีอาการ', 'ประวัติสัมผัส', 'ประเภทเชื้อ', 'สายพันธุ์ Flu', 'ผลการตรวจ', 'วิธีตรวจ', 'วันที่ตรวจ', 'สถานะปฏิบัติงาน', 'วัคซีนไข้หวัดใหญ่', 'หมายเหตุ'];
+            const headers = ['ประทับเวลา', 'เดือน', 'ปี', 'ชื่อ-นามสกุล', 'อายุ', 'หน่วยงาน', 'หน่วยงาน (มาตรฐาน)', 'กลุ่มงาน', 'กลุ่มภารกิจ', 'ตำแหน่ง', 'จำนวนวัคซีนโควิด-19 ที่ได้รับ', 'วันที่ ATK positive', 'สัมผัสเชื้อจาก', 'ชื่อผู้ป่วยที่สัมผัส/HN', 'วันที่ PCR Detected', 'สถานที่รักษา', 'ยาที่ได้รับ', 'ครั้งที่ติดเชื้อ'];
             const rows = reports.map(r => [
-                r.id, r.reportDate, r.staffId, r.fullName, r.position, r.department, r.phone,
-                r.symptoms.join(' / '), r.onsetDate, r.exposureHistory, r.pathogenType, r.fluSubtype,
-                r.testResult, r.testMethod, r.testDate, r.workStatus, r.fluVaccine, r.notes
-            ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(','));
+                r.timestamp, r.month, r.year, r.fullName, r.age, r.unit, r.department, r.workGroup,
+                r.missionGroup, r.position, r.covidVaccineDoses, r.atkPositiveDate, r.exposureFrom,
+                r.contactPatient, r.pcrDate, r.treatmentPlace, r.medication, r.infectionEpisode
+            ].map(val => `"${String(val == null ? '' : val).replace(/"/g, '""')}"`).join(','));
 
             const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
