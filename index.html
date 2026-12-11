@@ -187,6 +187,18 @@
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <!-- คำนำหน้า (W) -->
+                        <div class="sm:col-span-2">
+                            <label for="prefix" class="block text-sm font-medium text-slate-700 mb-1.5">คำนำหน้า <span class="text-rose-500">*</span></label>
+                            <select id="prefix" name="prefix" required
+                                class="w-full sm:w-48 rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
+                                <option value="">-- เลือกคำนำหน้า --</option>
+                                <option value="นาย">นาย</option>
+                                <option value="นาง">นาง</option>
+                                <option value="นางสาว">นางสาว</option>
+                            </select>
+                        </div>
+
                         <!-- ชื่อ-นามสกุล (D) -->
                         <div class="sm:col-span-2">
                             <label for="fullName" class="block text-sm font-medium text-slate-700 mb-1.5">ชื่อ - นามสกุล <span class="text-rose-500">*</span></label>
@@ -725,7 +737,7 @@
         let reports = [
             {
                 timestamp: '2/5/2025, 13:21:45', month: 'พฤษภาคม', year: '2568',
-                fullName: 'ตัวอย่าง ก (ข้อมูลสมมติ)', age: '28',
+                prefix: 'นางสาว', fullName: 'ตัวอย่าง ก (ข้อมูลสมมติ)', age: '28',
                 unit: 'ICU', department: 'ICU', workGroup: '', missionGroup: 'กลุ่มภารกิจด้านการพยาบาล',
                 position: 'พยาบาลวิชาชีพ', covidVaccineDoses: '2 เข็ม', atkPositiveDate: '1/5/2568',
                 exposureFrom: 'เพื่อนร่วมงาน', contactPatient: '', pcrDate: '',
@@ -735,7 +747,7 @@
             },
             {
                 timestamp: '28/4/2025, 10:20:46', month: 'เมษายน', year: '2568',
-                fullName: 'ตัวอย่าง ข (ข้อมูลสมมติ)', age: '45',
+                prefix: 'นาย', fullName: 'ตัวอย่าง ข (ข้อมูลสมมติ)', age: '45',
                 unit: 'เภสัชกรรม', department: 'เภสัชกรรม', workGroup: '', missionGroup: 'กลุ่มภารกิจทุติยภูมิ และตติยภูมิ',
                 position: 'เภสัชกร', covidVaccineDoses: '4 เข็ม', atkPositiveDate: '16/4/2568',
                 exposureFrom: 'ชุมชน', contactPatient: '', pcrDate: '',
@@ -747,8 +759,9 @@
 
         // Standard department (หน่วยงานมาตรฐาน) options — from the existing Google Form
         // ===== Dropdown config =====
-        const DROPDOWN_FIELDS = ['diseaseType','department','missionGroup','position','covidVaccineDoses','exposureFrom','testPlace','symptoms','treatmentPlace','medication','infectionEpisode','doctorLeave'];
+        const DROPDOWN_FIELDS = ['prefix','diseaseType','department','missionGroup','position','covidVaccineDoses','exposureFrom','testPlace','symptoms','treatmentPlace','medication','infectionEpisode','doctorLeave'];
         const DROPDOWN_LABELS = {
+            prefix: 'คำนำหน้า',
             diseaseType: 'โรคติดเชื้อที่มีอาการ',
             department: 'หน่วยงาน', missionGroup: 'กลุ่มภารกิจ', position: 'ตำแหน่ง', covidVaccineDoses: 'จำนวนวัคซีนโควิด-19',
             exposureFrom: 'สัมผัสเชื้อจาก', testPlace: 'สถานที่ตรวจ', symptoms: 'อาการ', treatmentPlace: 'สถานที่รักษา', medication: 'ยาที่ได้รับ', infectionEpisode: 'ครั้งที่ติดเชื้อ',
@@ -756,6 +769,7 @@
         };
         const OTHER_FIELDS = ['department','position','exposureFrom','testPlace','treatmentPlace','medication']; // ช่องที่มี "อื่นๆ" + ระบุเอง
         const FALLBACK_DROPDOWNS = {
+            prefix: ['นาย','นาง','นางสาว'],
             diseaseType: ['COVID-19','Influenza A/B (ไข้หวัดใหญ่)','Common Cold (ไข้หวัดทั่วไป)','RSV','มือเท้าปาก'],
             department: ['กลุ่มการพยาบาล','ER','ICU','Stroke unit','OPD1','OPD2','อญ','อช','ศช','ศญ','ไตเทียม','สูติกรรม','วิสัญญี','เคมีบำบัด','ห้องส่องกระเพาะ','CSSD','ศูนย์เปล','พิเศษ6/1-2','พิเศษ6/3-4','ทันตกรรม','พยาธิวิทยาคลินิก','งานรังสีวิทยา','เภสัชกรรม','เวชกรรมฟื้นฟู','อาชีวอนามัย','สำนักงานแพทย์','จิตเวชและยาเสพติด','วสค','สังคมสงเคราะห์','โภชนศาสตร์','งานประกันสุขภาพ','งานวิชาการ','ICT','อำนวยการ','งานบริหาร','การเงิน','งานบัญชี','งานทรัพยากรบุคคล','งานแผนนโยบาย','ศูนย์จำหน่าย','ศูนย์สะอาด','งานซักฟอก','งานสนาม','อื่นๆ'],
             missionGroup: ['กลุ่มภารกิจด้านการพยาบาล','กลุ่มภารกิจทุติยภูมิ และตติยภูมิ','กลุ่มภารกิจอำนวยการ','กลุ่มภารกิจพัฒนาระบบบริการฯ','กลุ่มภารกิจบริการปฐมภูมิ'],
@@ -1096,6 +1110,7 @@
         document.getElementById('selfReportForm').addEventListener('submit', function(e) {
             e.preventDefault();
 
+            const prefix = document.getElementById('prefix').value;
             const fullName = document.getElementById('fullName').value.trim();
             const age = document.getElementById('age').value.trim();
             const unit = '';        // (เอาช่องออกจากฟอร์ม แต่คงคอลัมน์ F ในชีตไว้ว่าง)
@@ -1119,7 +1134,7 @@
             const consent = document.getElementById('consentCheck').checked;
 
             // Validation
-            if (!fullName || !age || !department || !missionGroup || !position) {
+            if (!prefix || !fullName || !age || !department || !missionGroup || !position) {
                 showModal({
                     type: 'error',
                     title: 'กรุณากรอกข้อมูลทั่วไปให้ครบถ้วน',
@@ -1187,7 +1202,7 @@
                 timestamp,
                 month: THAI_MONTHS[now.getMonth()],
                 year: String(now.getFullYear() + 543),
-                fullName, age, unit, department, workGroup, missionGroup, position,
+                prefix, fullName, age, unit, department, workGroup, missionGroup, position,
                 covidVaccineDoses,
                 atkPositiveDate: toDMY(atkPositiveDate),
                 exposureFrom, contactPatient,
@@ -1223,7 +1238,7 @@
             showModal({
                 type: 'success',
                 title: 'บันทึกการรายงานสำเร็จ!',
-                message: `ระบบได้รับข้อมูลของ <strong>${fullName}</strong> เรียบร้อยแล้ว<br><span class="text-xs text-slate-500 mt-1 block">หน่วยงาน: ${department} | ${infectionEpisode} | ATK: ${toDMY(atkPositiveDate)}</span>`,
+                message: `ระบบได้รับข้อมูลของ <strong>${prefix ? prefix + ' ' : ''}${fullName}</strong> เรียบร้อยแล้ว<br><span class="text-xs text-slate-500 mt-1 block">หน่วยงาน: ${department} | ${infectionEpisode} | ATK: ${toDMY(atkPositiveDate)}</span>`,
                 actions: [
                     { label: 'ตกลง', primary: true, onClick: () => resetForm(true) },
                     { label: 'ยกเลิก', primary: false },
@@ -1558,7 +1573,7 @@
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
                             <div>
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <span class="font-bold text-slate-800 text-sm sm:text-base">${esc(r.fullName)}</span>
+                                    <span class="font-bold text-slate-800 text-sm sm:text-base">${esc((r.prefix ? r.prefix + ' ' : '') + r.fullName)}</span>
                                     <span class="text-xs text-slate-500">อายุ ${dash(r.age)} ปี</span>
                                 </div>
                                 <p class="text-xs text-slate-500 mt-0.5">${dash(r.position)} • <span class="font-medium text-slate-700">${dash(r.department)}</span> • ${dash(r.month)} ${dash(r.year)}</p>
@@ -1592,9 +1607,9 @@
 
         // Export CSV for IC unit reporting
         function exportCSV() {
-            const headers = ['ประทับเวลา', 'เดือน', 'ปี', 'ชื่อ-นามสกุล', 'อายุ', 'หน่วยงาน', 'หน่วยงาน (มาตรฐาน)', 'กลุ่มงาน', 'กลุ่มภารกิจ', 'ตำแหน่ง', 'จำนวนวัคซีนโควิด-19 ที่ได้รับ', 'วันที่ ATK positive', 'สัมผัสเชื้อจาก', 'ชื่อผู้ป่วยที่สัมผัส/HN', 'วันที่ PCR Detected', 'สถานที่รักษา', 'ยาที่ได้รับ', 'ครั้งที่ติดเชื้อ', 'โรคติดเชื้อที่มีอาการ', 'ความเห็นแพทย์หยุดงาน', 'สถานที่ตรวจ', 'อาการ'];
+            const headers = ['ประทับเวลา', 'เดือน', 'ปี', 'คำนำหน้า', 'ชื่อ-นามสกุล', 'อายุ', 'หน่วยงาน', 'หน่วยงาน (มาตรฐาน)', 'กลุ่มงาน', 'กลุ่มภารกิจ', 'ตำแหน่ง', 'จำนวนวัคซีนโควิด-19 ที่ได้รับ', 'วันที่ ATK positive', 'สัมผัสเชื้อจาก', 'ชื่อผู้ป่วยที่สัมผัส/HN', 'วันที่ PCR Detected', 'สถานที่รักษา', 'ยาที่ได้รับ', 'ครั้งที่ติดเชื้อ', 'โรคติดเชื้อที่มีอาการ', 'ความเห็นแพทย์หยุดงาน', 'สถานที่ตรวจ', 'อาการ'];
             const rows = reports.map(r => [
-                r.timestamp, r.month, r.year, r.fullName, r.age, r.unit, r.department, r.workGroup,
+                r.timestamp, r.month, r.year, r.prefix, r.fullName, r.age, r.unit, r.department, r.workGroup,
                 r.missionGroup, r.position, r.covidVaccineDoses, r.atkPositiveDate, r.exposureFrom,
                 r.contactPatient, r.pcrDate, r.treatmentPlace, r.medication, r.infectionEpisode, r.diseaseType, r.doctorLeave, r.testPlace, r.symptoms
             ].map(val => `"${String(val == null ? '' : val).replace(/"/g, '""')}"`).join(','));

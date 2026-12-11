@@ -48,12 +48,14 @@ const FIELD_ORDER = [
   'diseaseType',  // คอลัมน์ S (ต่อท้าย เพื่อไม่กระทบคอลัมน์เดิม A–R)
   'doctorLeave',  // คอลัมน์ T (ความเห็นแพทย์หยุดงาน เช่น "ไม่หยุด" หรือ "หยุด 5 วัน")
   'testPlace',    // คอลัมน์ U (สถานที่ตรวจ)
-  'symptoms'      // คอลัมน์ V (อาการ เลือกได้หลายข้อ คั่นด้วย , )
+  'symptoms',     // คอลัมน์ V (อาการ เลือกได้หลายข้อ คั่นด้วย , )
+  'prefix'        // คอลัมน์ W (คำนำหน้า เช่น นาย/นาง/นางสาว)
 ];
 
 // ลำดับฟิลด์ดรอปดาวน์ + ค่าเริ่มต้น (ใช้ seed ครั้งแรกถ้าชีตว่าง)
-const DROPDOWN_FIELDS = ['diseaseType','department','missionGroup','position','covidVaccineDoses','exposureFrom','testPlace','symptoms','treatmentPlace','medication','infectionEpisode','doctorLeave'];
+const DROPDOWN_FIELDS = ['prefix','diseaseType','department','missionGroup','position','covidVaccineDoses','exposureFrom','testPlace','symptoms','treatmentPlace','medication','infectionEpisode','doctorLeave'];
 const DEFAULT_DROPDOWNS = {
+  prefix: ['นาย','นาง','นางสาว'],
   diseaseType: ['COVID-19','Influenza A/B (ไข้หวัดใหญ่)','Common Cold (ไข้หวัดทั่วไป)','RSV','มือเท้าปาก'],
   position: ['พยาบาลวิชาชีพ','พยาบาลเทคนิค','ผู้ช่วยพยาบาล','พนักงานช่วยเหลือคนไข้','แพทย์','ทันตแพทย์','เภสัชกร','นักเทคนิคการแพทย์','นักกายภาพบำบัด','เจ้าพนักงานธุรการ','พนักงานทั่วไป','อื่นๆ'],
   doctorLeave: ['ไม่หยุด','หยุด'],
@@ -211,6 +213,9 @@ function appendReport_(body) {
   if (sh.getLastRow() >= 1 && String(sh.getRange(1, 22).getValue()).trim() === '') {
     sh.getRange(1, 22).setValue('อาการ').setFontWeight('bold'); // V
   }
+  if (sh.getLastRow() >= 1 && String(sh.getRange(1, 23).getValue()).trim() === '') {
+    sh.getRange(1, 23).setValue('คำนำหน้า').setFontWeight('bold'); // W
+  }
   const now = new Date();
   body.month = THAI_MONTHS[now.getMonth()];
   body.year = String(now.getFullYear() + 543);
@@ -232,7 +237,7 @@ function readReports_() {
         contactPatient: row[13] || '', pcrDate: fmtDate_(row[14]), treatmentPlace: row[15] || '',
         medication: row[16] || '', infectionEpisode: row[17] || '',
         diseaseType: row[18] || '', doctorLeave: row[19] || '', testPlace: row[20] || '',
-        symptoms: row[21] || ''
+        symptoms: row[21] || '', prefix: row[22] || ''
       };
     })
     .reverse();
