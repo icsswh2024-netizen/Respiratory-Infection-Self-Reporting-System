@@ -347,6 +347,8 @@
                             <div id="symptomsWrap" class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3">
                                 <!-- checkboxes เติมด้วย JS จากชีต Dropdowns -->
                             </div>
+                            <input type="text" id="symptomsOther" placeholder="ระบุอาการอื่นๆ..."
+                                class="mt-2 w-full rounded-xl border border-sky-200 bg-sky-50/40 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition hidden">
                         </div>
 
                         <!-- สถานที่รักษา (P) -->
@@ -761,7 +763,7 @@
             covidVaccineDoses: ['ยังไม่ได้รับ','1 เข็ม','2 เข็ม','3 เข็ม','4 เข็ม','5 เข็ม','6 เข็ม','7 เข็ม','มากกว่า 7 เข็ม'],
             exposureFrom: ['ชุมชน','ครอบครัว','เพื่อนร่วมงาน','ผู้ป่วย','ไม่ทราบ','ไม่แน่ใจ','อื่นๆ'],
             testPlace: ['ตรวจเอง','ตรวจที่โรงพยาบาล','ตรวจที่สถานพยาบาล','คลินิก','อื่นๆ'],
-            symptoms: ['ไข้','ไอ','เจ็บคอ','มีน้ำมูก/คัดจมูก','ปวดเมื่อยตามตัว','ปวดศีรษะ','หายใจลำบาก/เหนื่อย','จมูกไม่ได้กลิ่น/ลิ้นไม่รับรส','ถ่ายเหลว','ไม่มีอาการ'],
+            symptoms: ['ไข้','ไอ','เจ็บคอ','มีน้ำมูก/คัดจมูก','ปวดเมื่อยตามตัว','ปวดศีรษะ','หายใจลำบาก/เหนื่อย','จมูกไม่ได้กลิ่น/ลิ้นไม่รับรส','ถ่ายเหลว','ไม่มีอาการ','อื่นๆ'],
             treatmentPlace: ['HI','OPSI','อื่นๆ'],
             medication: ['Molnupiravir','Favipiravir','ไม่ได้รับยา','อื่นๆ'],
             infectionEpisode: ['ครั้งที่ 1','ครั้งที่ 2','ครั้งที่ 3','ครั้งที่ 4'],
@@ -820,16 +822,33 @@
                 lbl.className = 'flex items-center gap-2 text-sm text-slate-700 cursor-pointer';
                 lbl.innerHTML = '<input type="checkbox" id="' + id + '" value="" ' +
                     'class="symptom-cb h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500/30"><span></span>';
-                lbl.querySelector('input').value = v;
-                if (checked.has(v)) lbl.querySelector('input').checked = true;
+                const cb = lbl.querySelector('input');
+                cb.value = v;
+                if (checked.has(v)) cb.checked = true;
+                cb.addEventListener('change', toggleSymptomsOther);
                 lbl.querySelector('span').textContent = v;
                 wrap.appendChild(lbl);
             });
+            toggleSymptomsOther();
+        }
+        // แสดง/ซ่อนช่องระบุ "อื่นๆ" ของอาการ
+        function toggleSymptomsOther() {
+            const wrap = document.getElementById('symptomsWrap');
+            const other = document.getElementById('symptomsOther');
+            if (!wrap || !other) return;
+            const on = Array.from(wrap.querySelectorAll('input.symptom-cb:checked'))
+                .some(c => c.value === 'อื่นๆ');
+            other.classList.toggle('hidden', !on);
+            if (!on) other.value = '';
         }
         function valSymptoms() {
             const wrap = document.getElementById('symptomsWrap');
             if (!wrap) return '';
-            return Array.from(wrap.querySelectorAll('input.symptom-cb:checked')).map(c => c.value).join(', ');
+            const other = document.getElementById('symptomsOther');
+            const otherText = other ? other.value.trim() : '';
+            return Array.from(wrap.querySelectorAll('input.symptom-cb:checked'))
+                .map(c => (c.value === 'อื่นๆ' && otherText) ? otherText : c.value)
+                .join(', ');
         }
         // "อื่นๆ" → แสดงช่องระบุเอง
         function setupOtherInputs() {
@@ -1115,6 +1134,19 @@
                     type: 'error',
                     title: 'กรุณาระบุข้อมูลการสัมผัสเชื้อ',
                     message: 'โปรดเลือกโรคติดเชื้อที่มีอาการ, จำนวนวัคซีนโควิด-19, วันที่ ATK positive, แหล่งที่สัมผัสเชื้อ, ครั้งที่ติดเชื้อ และความเห็นแพทย์หยุดงาน ในส่วนที่ 2',
+                    actions: [{ label: 'ตกลง', primary: true }]
+                });
+                return;
+            }
+
+            const symptomsOtherChecked = Array.from(
+                document.querySelectorAll('#symptomsWrap input.symptom-cb:checked')
+            ).some(c => c.value === 'อื่นๆ');
+            if (symptomsOtherChecked && !document.getElementById('symptomsOther').value.trim()) {
+                showModal({
+                    type: 'error',
+                    title: 'กรุณาระบุอาการอื่นๆ',
+                    message: 'ท่านเลือก "อื่นๆ" ในช่องอาการ กรุณาพิมพ์ระบุอาการ',
                     actions: [{ label: 'ตกลง', primary: true }]
                 });
                 return;
