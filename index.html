@@ -157,13 +157,6 @@
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
                         </div>
 
-                        <!-- หน่วยงาน/หอผู้ป่วย (F) -->
-                        <div>
-                            <label for="unit" class="block text-sm font-medium text-slate-700 mb-1.5">หน่วยงาน / หอผู้ป่วย ที่สังกัด <span class="text-rose-500">*</span></label>
-                            <input type="text" id="unit" name="unit" placeholder="เช่น อญ., OR, พิเศษ6/2, ICU" required
-                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
-                        </div>
-
                         <!-- หน่วยงานมาตรฐาน (G) -->
                         <div>
                             <label for="department" class="block text-sm font-medium text-slate-700 mb-1.5">หน่วยงาน (มาตรฐาน) <span class="text-rose-500">*</span></label>
@@ -171,13 +164,6 @@
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
                                 <option value="">-- เลือกหน่วยงาน --</option>
                             </select>
-                        </div>
-
-                        <!-- กลุ่มงาน (H) -->
-                        <div>
-                            <label for="workGroup" class="block text-sm font-medium text-slate-700 mb-1.5">กลุ่มงาน <span class="text-slate-400 text-xs">(ถ้ามี)</span></label>
-                            <input type="text" id="workGroup" name="workGroup" placeholder="เว้นว่างได้"
-                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
                         </div>
 
                         <!-- กลุ่มภารกิจ (I) -->
@@ -739,9 +725,9 @@
 
             const fullName = document.getElementById('fullName').value.trim();
             const age = document.getElementById('age').value.trim();
-            const unit = document.getElementById('unit').value.trim();
+            const unit = '';        // (เอาช่องออกจากฟอร์ม แต่คงคอลัมน์ F ในชีตไว้ว่าง)
             const department = valWithOther('department');
-            const workGroup = document.getElementById('workGroup').value.trim();
+            const workGroup = '';   // (เอาช่องออกจากฟอร์ม แต่คงคอลัมน์ H ในชีตไว้ว่าง)
             const missionGroup = document.getElementById('missionGroup').value;
             const position = document.getElementById('position').value.trim();
             const covidVaccineDoses = document.getElementById('covidVaccineDoses').value;
@@ -756,7 +742,7 @@
             const consent = document.getElementById('consentCheck').checked;
 
             // Validation
-            if (!fullName || !age || !unit || !department || !missionGroup || !position || !covidVaccineDoses) {
+            if (!fullName || !age || !department || !missionGroup || !position || !covidVaccineDoses) {
                 showModal({
                     type: 'error',
                     title: 'กรุณากรอกข้อมูลทั่วไปให้ครบถ้วน',
@@ -1171,7 +1157,7 @@
                                     <span class="font-bold text-slate-800 text-sm sm:text-base">${esc(r.fullName)}</span>
                                     <span class="text-xs text-slate-500">อายุ ${dash(r.age)} ปี</span>
                                 </div>
-                                <p class="text-xs text-slate-500 mt-0.5">${dash(r.position)} • <span class="font-medium text-slate-700">${dash(r.unit)}</span> (${dash(r.department)}) • ${dash(r.month)} ${dash(r.year)}</p>
+                                <p class="text-xs text-slate-500 mt-0.5">${dash(r.position)} • <span class="font-medium text-slate-700">${dash(r.department)}</span> • ${dash(r.month)} ${dash(r.year)}</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 ${r.diseaseType && r.diseaseType !== '-' ? `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-violet-100 text-violet-800">${esc(r.diseaseType)}</span>` : ''}
