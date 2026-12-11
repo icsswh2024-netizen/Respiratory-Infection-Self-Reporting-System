@@ -341,6 +341,14 @@
                             </select>
                         </div>
 
+                        <!-- อาการ (V) เลือกได้หลายข้อ -->
+                        <div class="sm:col-span-2">
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5">อาการ <span class="text-slate-400 text-xs">(เลือกได้มากกว่า 1 ข้อ)</span></label>
+                            <div id="symptomsWrap" class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3">
+                                <!-- checkboxes เติมด้วย JS จากชีต Dropdowns -->
+                            </div>
+                        </div>
+
                         <!-- สถานที่รักษา (P) -->
                         <div>
                             <label for="treatmentPlace" class="block text-sm font-medium text-slate-700 mb-1.5">สถานที่รักษา</label>
@@ -720,7 +728,8 @@
                 position: 'พยาบาลวิชาชีพ', covidVaccineDoses: '2 เข็ม', atkPositiveDate: '1/5/2568',
                 exposureFrom: 'เพื่อนร่วมงาน', contactPatient: '', pcrDate: '',
                 treatmentPlace: 'HI', medication: 'Molnupiravir', infectionEpisode: 'ครั้งที่ 1',
-                diseaseType: 'COVID-19', doctorLeave: 'หยุด 5 วัน', testPlace: 'ตรวจที่โรงพยาบาล'
+                diseaseType: 'COVID-19', doctorLeave: 'หยุด 5 วัน', testPlace: 'ตรวจที่โรงพยาบาล',
+                symptoms: 'ไข้, ไอ, เจ็บคอ'
             },
             {
                 timestamp: '28/4/2025, 10:20:46', month: 'เมษายน', year: '2568',
@@ -729,17 +738,18 @@
                 position: 'เภสัชกร', covidVaccineDoses: '4 เข็ม', atkPositiveDate: '16/4/2568',
                 exposureFrom: 'ชุมชน', contactPatient: '', pcrDate: '',
                 treatmentPlace: '', medication: 'Favipiravir', infectionEpisode: 'ครั้งที่ 2',
-                diseaseType: 'Influenza A/B (ไข้หวัดใหญ่)', doctorLeave: 'ไม่หยุด', testPlace: 'ตรวจเอง'
+                diseaseType: 'Influenza A/B (ไข้หวัดใหญ่)', doctorLeave: 'ไม่หยุด', testPlace: 'ตรวจเอง',
+                symptoms: 'มีน้ำมูก/คัดจมูก, ปวดเมื่อยตามตัว'
             }
         ];
 
         // Standard department (หน่วยงานมาตรฐาน) options — from the existing Google Form
         // ===== Dropdown config =====
-        const DROPDOWN_FIELDS = ['diseaseType','department','missionGroup','position','covidVaccineDoses','exposureFrom','testPlace','treatmentPlace','medication','infectionEpisode','doctorLeave'];
+        const DROPDOWN_FIELDS = ['diseaseType','department','missionGroup','position','covidVaccineDoses','exposureFrom','testPlace','symptoms','treatmentPlace','medication','infectionEpisode','doctorLeave'];
         const DROPDOWN_LABELS = {
             diseaseType: 'โรคติดเชื้อที่มีอาการ',
             department: 'หน่วยงาน', missionGroup: 'กลุ่มภารกิจ', position: 'ตำแหน่ง', covidVaccineDoses: 'จำนวนวัคซีนโควิด-19',
-            exposureFrom: 'สัมผัสเชื้อจาก', testPlace: 'สถานที่ตรวจ', treatmentPlace: 'สถานที่รักษา', medication: 'ยาที่ได้รับ', infectionEpisode: 'ครั้งที่ติดเชื้อ',
+            exposureFrom: 'สัมผัสเชื้อจาก', testPlace: 'สถานที่ตรวจ', symptoms: 'อาการ', treatmentPlace: 'สถานที่รักษา', medication: 'ยาที่ได้รับ', infectionEpisode: 'ครั้งที่ติดเชื้อ',
             doctorLeave: 'ความเห็นแพทย์หยุดงาน'
         };
         const OTHER_FIELDS = ['department','position','exposureFrom','testPlace','treatmentPlace','medication']; // ช่องที่มี "อื่นๆ" + ระบุเอง
@@ -751,6 +761,7 @@
             covidVaccineDoses: ['ยังไม่ได้รับ','1 เข็ม','2 เข็ม','3 เข็ม','4 เข็ม','5 เข็ม','6 เข็ม','7 เข็ม','มากกว่า 7 เข็ม'],
             exposureFrom: ['ชุมชน','ครอบครัว','เพื่อนร่วมงาน','ผู้ป่วย','ไม่ทราบ','ไม่แน่ใจ','อื่นๆ'],
             testPlace: ['ตรวจเอง','ตรวจที่โรงพยาบาล','ตรวจที่สถานพยาบาล','คลินิก','อื่นๆ'],
+            symptoms: ['ไข้','ไอ','เจ็บคอ','มีน้ำมูก/คัดจมูก','ปวดเมื่อยตามตัว','ปวดศีรษะ','หายใจลำบาก/เหนื่อย','จมูกไม่ได้กลิ่น/ลิ้นไม่รับรส','ถ่ายเหลว','ไม่มีอาการ'],
             treatmentPlace: ['HI','OPSI','อื่นๆ'],
             medication: ['Molnupiravir','Favipiravir','ไม่ได้รับยา','อื่นๆ'],
             infectionEpisode: ['ครั้งที่ 1','ครั้งที่ 2','ครั้งที่ 3','ครั้งที่ 4'],
@@ -792,7 +803,33 @@
                 });
             });
             setupOtherInputs();
+            renderSymptoms();
             toggleLeaveDays();
+        }
+        // ===== อาการ (checkbox เลือกได้หลายข้อ) =====
+        function renderSymptoms() {
+            const wrap = document.getElementById('symptomsWrap');
+            if (!wrap) return;
+            const checked = new Set(
+                Array.from(wrap.querySelectorAll('input[type=checkbox]:checked')).map(c => c.value)
+            );
+            wrap.innerHTML = '';
+            (dropdownData.symptoms || []).forEach(v => {
+                const id = 'sym_' + Math.random().toString(36).slice(2, 8);
+                const lbl = document.createElement('label');
+                lbl.className = 'flex items-center gap-2 text-sm text-slate-700 cursor-pointer';
+                lbl.innerHTML = '<input type="checkbox" id="' + id + '" value="" ' +
+                    'class="symptom-cb h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500/30"><span></span>';
+                lbl.querySelector('input').value = v;
+                if (checked.has(v)) lbl.querySelector('input').checked = true;
+                lbl.querySelector('span').textContent = v;
+                wrap.appendChild(lbl);
+            });
+        }
+        function valSymptoms() {
+            const wrap = document.getElementById('symptomsWrap');
+            if (!wrap) return '';
+            return Array.from(wrap.querySelectorAll('input.symptom-cb:checked')).map(c => c.value).join(', ');
         }
         // "อื่นๆ" → แสดงช่องระบุเอง
         function setupOtherInputs() {
@@ -1054,6 +1091,7 @@
             const contactPatient = document.getElementById('contactPatient').value.trim();
             const pcrDate = document.getElementById('pcrDate').value;
             const testPlace = valWithOther('testPlace');
+            const symptoms = valSymptoms();
             const treatmentPlace = valWithOther('treatmentPlace');
             const medication = valWithOther('medication');
             const infectionEpisode = document.getElementById('infectionEpisode').value;
@@ -1123,7 +1161,7 @@
                 exposureFrom, contactPatient,
                 pcrDate: toDMY(pcrDate),
                 treatmentPlace, medication, infectionEpisode,
-                diseaseType, doctorLeave, testPlace
+                diseaseType, doctorLeave, testPlace, symptoms
             };
 
             reports.unshift(newReport);
@@ -1510,6 +1548,7 @@
                             <div><span class="font-semibold text-slate-700">สถานที่รักษา:</span> ${dash(r.treatmentPlace)}</div>
                             <div><span class="font-semibold text-slate-700">ยาที่ได้รับ:</span> ${dash(r.medication)}</div>
                             <div><span class="font-semibold text-slate-700">ความเห็นแพทย์หยุดงาน:</span> ${dash(r.doctorLeave)}</div>
+                            <div class="sm:col-span-2"><span class="font-semibold text-slate-700">อาการ:</span> ${dash(r.symptoms)}</div>
                         </div>
                     </div>
                 `;
@@ -1519,11 +1558,11 @@
 
         // Export CSV for IC unit reporting
         function exportCSV() {
-            const headers = ['ประทับเวลา', 'เดือน', 'ปี', 'ชื่อ-นามสกุล', 'อายุ', 'หน่วยงาน', 'หน่วยงาน (มาตรฐาน)', 'กลุ่มงาน', 'กลุ่มภารกิจ', 'ตำแหน่ง', 'จำนวนวัคซีนโควิด-19 ที่ได้รับ', 'วันที่ ATK positive', 'สัมผัสเชื้อจาก', 'ชื่อผู้ป่วยที่สัมผัส/HN', 'วันที่ PCR Detected', 'สถานที่รักษา', 'ยาที่ได้รับ', 'ครั้งที่ติดเชื้อ', 'โรคติดเชื้อที่มีอาการ', 'ความเห็นแพทย์หยุดงาน', 'สถานที่ตรวจ'];
+            const headers = ['ประทับเวลา', 'เดือน', 'ปี', 'ชื่อ-นามสกุล', 'อายุ', 'หน่วยงาน', 'หน่วยงาน (มาตรฐาน)', 'กลุ่มงาน', 'กลุ่มภารกิจ', 'ตำแหน่ง', 'จำนวนวัคซีนโควิด-19 ที่ได้รับ', 'วันที่ ATK positive', 'สัมผัสเชื้อจาก', 'ชื่อผู้ป่วยที่สัมผัส/HN', 'วันที่ PCR Detected', 'สถานที่รักษา', 'ยาที่ได้รับ', 'ครั้งที่ติดเชื้อ', 'โรคติดเชื้อที่มีอาการ', 'ความเห็นแพทย์หยุดงาน', 'สถานที่ตรวจ', 'อาการ'];
             const rows = reports.map(r => [
                 r.timestamp, r.month, r.year, r.fullName, r.age, r.unit, r.department, r.workGroup,
                 r.missionGroup, r.position, r.covidVaccineDoses, r.atkPositiveDate, r.exposureFrom,
-                r.contactPatient, r.pcrDate, r.treatmentPlace, r.medication, r.infectionEpisode, r.diseaseType, r.doctorLeave, r.testPlace
+                r.contactPatient, r.pcrDate, r.treatmentPlace, r.medication, r.infectionEpisode, r.diseaseType, r.doctorLeave, r.testPlace, r.symptoms
             ].map(val => `"${String(val == null ? '' : val).replace(/"/g, '""')}"`).join(','));
 
             const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');

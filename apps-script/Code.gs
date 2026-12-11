@@ -47,16 +47,18 @@ const FIELD_ORDER = [
   'contactPatient', 'pcrDate', 'treatmentPlace', 'medication', 'infectionEpisode',
   'diseaseType',  // คอลัมน์ S (ต่อท้าย เพื่อไม่กระทบคอลัมน์เดิม A–R)
   'doctorLeave',  // คอลัมน์ T (ความเห็นแพทย์หยุดงาน เช่น "ไม่หยุด" หรือ "หยุด 5 วัน")
-  'testPlace'     // คอลัมน์ U (สถานที่ตรวจ)
+  'testPlace',    // คอลัมน์ U (สถานที่ตรวจ)
+  'symptoms'      // คอลัมน์ V (อาการ เลือกได้หลายข้อ คั่นด้วย , )
 ];
 
 // ลำดับฟิลด์ดรอปดาวน์ + ค่าเริ่มต้น (ใช้ seed ครั้งแรกถ้าชีตว่าง)
-const DROPDOWN_FIELDS = ['diseaseType','department','missionGroup','position','covidVaccineDoses','exposureFrom','testPlace','treatmentPlace','medication','infectionEpisode','doctorLeave'];
+const DROPDOWN_FIELDS = ['diseaseType','department','missionGroup','position','covidVaccineDoses','exposureFrom','testPlace','symptoms','treatmentPlace','medication','infectionEpisode','doctorLeave'];
 const DEFAULT_DROPDOWNS = {
   diseaseType: ['COVID-19','Influenza A/B (ไข้หวัดใหญ่)','Common Cold (ไข้หวัดทั่วไป)','RSV','มือเท้าปาก'],
   position: ['พยาบาลวิชาชีพ','พยาบาลเทคนิค','ผู้ช่วยพยาบาล','พนักงานช่วยเหลือคนไข้','แพทย์','ทันตแพทย์','เภสัชกร','นักเทคนิคการแพทย์','นักกายภาพบำบัด','เจ้าพนักงานธุรการ','พนักงานทั่วไป','อื่นๆ'],
   doctorLeave: ['ไม่หยุด','หยุด'],
   testPlace: ['ตรวจเอง','ตรวจที่โรงพยาบาล','ตรวจที่สถานพยาบาล','คลินิก','อื่นๆ'],
+  symptoms: ['ไข้','ไอ','เจ็บคอ','มีน้ำมูก/คัดจมูก','ปวดเมื่อยตามตัว','ปวดศีรษะ','หายใจลำบาก/เหนื่อย','จมูกไม่ได้กลิ่น/ลิ้นไม่รับรส','ถ่ายเหลว','ไม่มีอาการ'],
   department: ['กลุ่มการพยาบาล','ER','ICU','Stroke unit','OPD1','OPD2','อญ','อช','ศช','ศญ','ไตเทียม','สูติกรรม','วิสัญญี','เคมีบำบัด','ห้องส่องกระเพาะ','CSSD','ศูนย์เปล','พิเศษ6/1-2','พิเศษ6/3-4','ทันตกรรม','พยาธิวิทยาคลินิก','งานรังสีวิทยา','เภสัชกรรม','เวชกรรมฟื้นฟู','อาชีวอนามัย','สำนักงานแพทย์','จิตเวชและยาเสพติด','วสค','สังคมสงเคราะห์','โภชนศาสตร์','งานประกันสุขภาพ','งานวิชาการ','ICT','อำนวยการ','งานบริหาร','การเงิน','งานบัญชี','งานทรัพยากรบุคคล','งานแผนนโยบาย','ศูนย์จำหน่าย','ศูนย์สะอาด','งานซักฟอก','งานสนาม','อื่นๆ'],
   missionGroup: ['กลุ่มภารกิจด้านการพยาบาล','กลุ่มภารกิจทุติยภูมิ และตติยภูมิ','กลุ่มภารกิจอำนวยการ','กลุ่มภารกิจพัฒนาระบบบริการฯ','กลุ่มภารกิจบริการปฐมภูมิ'],
   covidVaccineDoses: ['ยังไม่ได้รับ','1 เข็ม','2 เข็ม','3 เข็ม','4 เข็ม','5 เข็ม','6 เข็ม','7 เข็ม','มากกว่า 7 เข็ม'],
@@ -206,6 +208,9 @@ function appendReport_(body) {
   if (sh.getLastRow() >= 1 && String(sh.getRange(1, 21).getValue()).trim() === '') {
     sh.getRange(1, 21).setValue('สถานที่ตรวจ').setFontWeight('bold'); // U
   }
+  if (sh.getLastRow() >= 1 && String(sh.getRange(1, 22).getValue()).trim() === '') {
+    sh.getRange(1, 22).setValue('อาการ').setFontWeight('bold'); // V
+  }
   const now = new Date();
   body.month = THAI_MONTHS[now.getMonth()];
   body.year = String(now.getFullYear() + 543);
@@ -226,7 +231,8 @@ function readReports_() {
         covidVaccineDoses: row[10] || '', atkPositiveDate: fmtDate_(row[11]), exposureFrom: row[12] || '',
         contactPatient: row[13] || '', pcrDate: fmtDate_(row[14]), treatmentPlace: row[15] || '',
         medication: row[16] || '', infectionEpisode: row[17] || '',
-        diseaseType: row[18] || '', doctorLeave: row[19] || '', testPlace: row[20] || ''
+        diseaseType: row[18] || '', doctorLeave: row[19] || '', testPlace: row[20] || '',
+        symptoms: row[21] || ''
       };
     })
     .reverse();
