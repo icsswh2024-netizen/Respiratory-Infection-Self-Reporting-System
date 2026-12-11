@@ -86,9 +86,9 @@
                     <i data-lucide="clipboard-edit" class="w-4 h-4"></i>
                     <span>แบบฟอร์มรายงาน</span>
                 </button>
-                <button type="button" id="tab-dashboard" onclick="switchView('dashboard')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-600 hover:text-sky-700 flex items-center gap-1.5">
-                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-                    <span>สรุปผล & ประวัติ (<span id="report-count-badge">0</span>)</span>
+                <button type="button" id="tab-admin" onclick="switchView('admin')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-600 hover:text-sky-700 flex items-center gap-1.5">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    <span>แอดมิน <span id="report-count-badge" class="hidden">0</span></span>
                 </button>
             </div>
         </div>
@@ -319,8 +319,53 @@
             </form>
         </div>
 
+        <!-- ==================== ADMIN: LOGIN ==================== -->
+        <div id="view-admin-login" class="hidden fade-in">
+            <div class="max-w-md mx-auto bg-white rounded-3xl p-7 sm:p-9 border border-sky-100 card-shadow">
+                <div class="w-14 h-14 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="lock" class="w-7 h-7"></i>
+                </div>
+                <h2 class="text-lg sm:text-xl font-bold text-slate-800 text-center">เข้าสู่ระบบแอดมิน</h2>
+                <p class="text-xs text-slate-500 text-center mt-1 mb-6">ส่วนสรุปผล / ประวัติ / การตั้งค่า สำหรับผู้ดูแลระบบเท่านั้น</p>
+                <form id="adminLoginForm" class="space-y-4">
+                    <div>
+                        <label for="loginUser" class="block text-sm font-medium text-slate-700 mb-1.5">ชื่อผู้ใช้</label>
+                        <input type="text" id="loginUser" autocomplete="username" required
+                            class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
+                    </div>
+                    <div>
+                        <label for="loginPass" class="block text-sm font-medium text-slate-700 mb-1.5">รหัสผ่าน</label>
+                        <input type="password" id="loginPass" autocomplete="current-password" required
+                            class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
+                    </div>
+                    <button type="submit" id="loginBtn" class="w-full px-6 py-3 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 text-white font-semibold text-sm shadow-lg shadow-sky-600/25 transition flex items-center justify-center gap-2">
+                        <i data-lucide="log-in" class="w-4 h-4"></i><span>เข้าสู่ระบบ</span>
+                    </button>
+                    <p id="loginError" class="hidden text-center text-xs text-rose-600"></p>
+                </form>
+            </div>
+        </div>
+
+        <!-- ==================== ADMIN: SUB-TAB BAR ==================== -->
+        <div id="admin-tabs" class="hidden mb-6">
+            <div class="bg-white rounded-2xl p-1.5 border border-sky-100 card-shadow flex flex-wrap items-center gap-1">
+                <button type="button" data-sub="dashboard" onclick="showAdminSub('dashboard')" class="admin-subtab flex-1 min-w-[120px] px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i><span>สรุปผล & ประวัติ</span>
+                </button>
+                <button type="button" data-sub="dropdowns" onclick="showAdminSub('dropdowns')" class="admin-subtab flex-1 min-w-[120px] px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="list-checks" class="w-4 h-4"></i><span>จัดการดรอปดาวน์</span>
+                </button>
+                <button type="button" data-sub="logins" onclick="showAdminSub('logins')" class="admin-subtab flex-1 min-w-[120px] px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="users" class="w-4 h-4"></i><span>ข้อมูลล็อกอิน</span>
+                </button>
+                <button type="button" onclick="adminLogout()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-rose-600 hover:bg-rose-50 transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="log-out" class="w-4 h-4"></i><span>ออก</span>
+                </button>
+            </div>
+        </div>
+
         <!-- ==================== VIEW 2: SUMMARY DASHBOARD & HISTORY ==================== -->
-        <div id="view-dashboard" class="hidden fade-in space-y-6">
+        <div id="view-dashboard" class="admin-sub hidden fade-in space-y-6">
             
             <!-- Dashboard Header -->
             <div class="bg-white rounded-3xl p-6 sm:p-8 border border-sky-100 card-shadow flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -404,6 +449,50 @@
                 </div>
             </div>
         </div>
+
+        <!-- ==================== ADMIN: DROPDOWN MANAGER ==================== -->
+        <div id="view-dropdowns" class="admin-sub hidden fade-in space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-sky-100 card-shadow">
+                <div class="flex items-center gap-3 pb-4 mb-5 border-b border-slate-100">
+                    <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center"><i data-lucide="list-checks" class="w-4 h-4"></i></div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800">จัดการตัวเลือกดรอปดาวน์</h3>
+                        <p class="text-xs text-slate-500">เพิ่ม / ลบ ตัวเลือกในฟอร์ม (บันทึกลงชีต Dropdowns) — มีผลกับฟอร์มทันทีที่โหลดใหม่</p>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label for="ddFieldSelect" class="block text-sm font-medium text-slate-700 mb-1.5">เลือกช่องที่ต้องการแก้</label>
+                    <select id="ddFieldSelect" onchange="renderDropdownEditor()" class="w-full sm:w-80 rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm focus:border-sky-500 outline-none transition"></select>
+                </div>
+                <div id="ddEditor" class="space-y-2"></div>
+                <div class="flex flex-col sm:flex-row gap-2 mt-4">
+                    <input type="text" id="ddNewValue" placeholder="พิมพ์ตัวเลือกใหม่..." class="flex-1 rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm focus:border-sky-500 outline-none">
+                    <button type="button" onclick="addDropdownValue()" class="px-4 py-2.5 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 text-sm font-semibold transition flex items-center justify-center gap-1.5"><i data-lucide="plus" class="w-4 h-4"></i>เพิ่ม</button>
+                </div>
+                <div class="flex justify-end mt-5 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="saveDropdownField()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-blue-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2"><i data-lucide="save" class="w-4 h-4"></i>บันทึกการเปลี่ยนแปลง</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== ADMIN: LOGIN ACCOUNTS ==================== -->
+        <div id="view-logins" class="admin-sub hidden fade-in space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-sky-100 card-shadow">
+                <div class="flex items-center gap-3 pb-4 mb-5 border-b border-slate-100">
+                    <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center"><i data-lucide="users" class="w-4 h-4"></i></div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800">ข้อมูลล็อกอิน (บัญชีแอดมิน)</h3>
+                        <p class="text-xs text-slate-500">เพิ่ม / เปลี่ยนรหัส / ลบ บัญชีผู้ดูแล (เก็บในชีต Login)</p>
+                    </div>
+                </div>
+                <div id="loginList" class="space-y-2 mb-5"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-4 border-t border-slate-100">
+                    <input type="text" id="newLoginUser" placeholder="ชื่อผู้ใช้" class="rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm focus:border-sky-500 outline-none">
+                    <input type="text" id="newLoginPass" placeholder="รหัสผ่าน" class="rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm focus:border-sky-500 outline-none">
+                    <button type="button" onclick="upsertLogin()" class="px-4 py-2.5 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 text-sm font-semibold transition flex items-center justify-center gap-1.5"><i data-lucide="user-plus" class="w-4 h-4"></i>เพิ่ม / ตั้งรหัส</button>
+                </div>
+            </div>
+        </div>
     </main>
 
     <!-- Custom Modal Notification (Replaces alert/confirm) -->
@@ -459,61 +548,127 @@
         ];
 
         // Standard department (หน่วยงานมาตรฐาน) options — from the existing Google Form
-        const DEPARTMENTS = [
-            'กลุ่มการพยาบาล','ER','ICU','Stroke unit','OPD1','OPD2','อญ','อช','ศช','ศญ',
-            'ไตเทียม','สูติกรรม','วิสัญญี','เคมีบำบัด','ห้องส่องกระเพาะ','CSSD','ศูนย์เปล',
-            'พิเศษ6/1-2','พิเศษ6/3-4','ทันตกรรม','พยาธิวิทยาคลินิก','งานรังสีวิทยา','เภสัชกรรม',
-            'เวชกรรมฟื้นฟู','อาชีวอนามัย','สำนักงานแพทย์','จิตเวชและยาเสพติด','วสค','สังคมสงเคราะห์',
-            'โภชนศาสตร์','งานประกันสุขภาพ','งานวิชาการ','ICT','อำนวยการ','งานบริหาร','การเงิน',
-            'งานบัญชี','งานทรัพยากรบุคคล','งานแผนนโยบาย','ศูนย์จำหน่าย','ศูนย์สะอาด','งานซักฟอก',
-            'งานสนาม','อื่นๆ'
-        ];
+        // ===== Dropdown config =====
+        const DROPDOWN_FIELDS = ['department','missionGroup','covidVaccineDoses','exposureFrom','treatmentPlace','medication','infectionEpisode'];
+        const DROPDOWN_LABELS = {
+            department: 'หน่วยงาน (มาตรฐาน)', missionGroup: 'กลุ่มภารกิจ', covidVaccineDoses: 'จำนวนวัคซีนโควิด-19',
+            exposureFrom: 'สัมผัสเชื้อจาก', treatmentPlace: 'สถานที่รักษา', medication: 'ยาที่ได้รับ', infectionEpisode: 'ครั้งที่ติดเชื้อ'
+        };
+        const OTHER_FIELDS = ['department','exposureFrom','treatmentPlace','medication']; // ช่องที่มี "อื่นๆ" + ระบุเอง
+        const FALLBACK_DROPDOWNS = {
+            department: ['กลุ่มการพยาบาล','ER','ICU','Stroke unit','OPD1','OPD2','อญ','อช','ศช','ศญ','ไตเทียม','สูติกรรม','วิสัญญี','เคมีบำบัด','ห้องส่องกระเพาะ','CSSD','ศูนย์เปล','พิเศษ6/1-2','พิเศษ6/3-4','ทันตกรรม','พยาธิวิทยาคลินิก','งานรังสีวิทยา','เภสัชกรรม','เวชกรรมฟื้นฟู','อาชีวอนามัย','สำนักงานแพทย์','จิตเวชและยาเสพติด','วสค','สังคมสงเคราะห์','โภชนศาสตร์','งานประกันสุขภาพ','งานวิชาการ','ICT','อำนวยการ','งานบริหาร','การเงิน','งานบัญชี','งานทรัพยากรบุคคล','งานแผนนโยบาย','ศูนย์จำหน่าย','ศูนย์สะอาด','งานซักฟอก','งานสนาม','อื่นๆ'],
+            missionGroup: ['กลุ่มภารกิจด้านการพยาบาล','กลุ่มภารกิจทุติยภูมิ และตติยภูมิ','กลุ่มภารกิจอำนวยการ','กลุ่มภารกิจพัฒนาระบบบริการฯ','กลุ่มภารกิจบริการปฐมภูมิ'],
+            covidVaccineDoses: ['ยังไม่ได้รับ','1 เข็ม','2 เข็ม','3 เข็ม','4 เข็ม','5 เข็ม','6 เข็ม','7 เข็ม','มากกว่า 7 เข็ม'],
+            exposureFrom: ['ชุมชน','ครอบครัว','เพื่อนร่วมงาน','ผู้ป่วย','ไม่ทราบ','ไม่แน่ใจ','อื่นๆ'],
+            treatmentPlace: ['HI','OPSI','อื่นๆ'],
+            medication: ['Molnupiravir','Favipiravir','ไม่ได้รับยา','อื่นๆ'],
+            infectionEpisode: ['ครั้งที่ 1','ครั้งที่ 2','ครั้งที่ 3','ครั้งที่ 4']
+        };
+        let dropdownData = JSON.parse(JSON.stringify(FALLBACK_DROPDOWNS));
 
-        function populateDepartments() {
-            const sel = document.getElementById('department');
-            DEPARTMENTS.forEach(d => {
-                const o = document.createElement('option');
-                o.value = d; o.textContent = d;
-                sel.appendChild(o);
-            });
-        }
-
-        // Set default date (ATK positive) to today on load
-        window.addEventListener('DOMContentLoaded', () => {
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById('atkPositiveDate').value = today;
-            populateDepartments();
-            updateDashboardCounters();
-            loadReports();
-        });
-
-        // Load reports from backend (Google Apps Script). Falls back to demo data if not configured.
-        async function loadReports() {
-            if (!APPS_SCRIPT_URL) return; // demo mode
-            try {
-                const res = await fetch(APPS_SCRIPT_URL, { method: 'GET' });
-                const data = await res.json();
-                if (data && data.ok && Array.isArray(data.reports)) {
-                    reports = data.reports;
-                    updateDashboardCounters();
-                    if (!document.getElementById('view-dashboard').classList.contains('hidden')) {
-                        renderDashboard();
-                    }
-                }
-            } catch (err) {
-                console.error('โหลดข้อมูลจาก backend ไม่สำเร็จ:', err);
-            }
-        }
-
-        // Send one report to backend. Uses text/plain to avoid CORS preflight on Apps Script.
-        async function saveReportToBackend(report) {
+        // ===== Backend API (ทุกคำสั่งผ่าน POST + action) =====
+        async function apiPost(payload) {
             if (!APPS_SCRIPT_URL) return { ok: true, offline: true };
             const res = await fetch(APPS_SCRIPT_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify(report)
+                body: JSON.stringify(payload)
             });
             return res.json();
+        }
+        function saveReportToBackend(report) {
+            return apiPost(Object.assign({ action: 'submit' }, report));
+        }
+
+        // ===== Admin auth (เก็บใน sessionStorage: ปิดแท็บแล้วหลุด) =====
+        function getAuth() { try { return JSON.parse(sessionStorage.getItem('covidAdminAuth') || 'null'); } catch (e) { return null; } }
+        function setAuth(a) { sessionStorage.setItem('covidAdminAuth', JSON.stringify(a)); }
+        function clearAuth() { sessionStorage.removeItem('covidAdminAuth'); }
+        function isAuthed() { return !!getAuth(); }
+        function withAuth(payload) { const a = getAuth() || {}; return Object.assign({ username: a.username, password: a.password }, payload); }
+
+        // ===== Populate form dropdowns from backend (fallback to defaults) =====
+        function populateFormDropdowns() {
+            DROPDOWN_FIELDS.forEach(field => {
+                const sel = document.getElementById(field);
+                if (!sel) return;
+                const placeholder = sel.querySelector('option[value=""]');
+                sel.innerHTML = '';
+                if (placeholder) sel.appendChild(placeholder);
+                (dropdownData[field] || []).forEach(v => {
+                    const o = document.createElement('option'); o.value = v; o.textContent = v; sel.appendChild(o);
+                });
+            });
+            setupOtherInputs();
+        }
+        // "อื่นๆ" → แสดงช่องระบุเอง
+        function setupOtherInputs() {
+            OTHER_FIELDS.forEach(field => {
+                const sel = document.getElementById(field);
+                if (!sel) return;
+                let other = document.getElementById(field + 'Other');
+                if (!other) {
+                    other = document.createElement('input');
+                    other.type = 'text'; other.id = field + 'Other';
+                    other.placeholder = 'โปรดระบุ...';
+                    other.className = 'mt-2 w-full rounded-xl border border-sky-200 bg-sky-50/40 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition hidden';
+                    sel.parentNode.appendChild(other);
+                    sel.addEventListener('change', () => toggleOther(field));
+                }
+            });
+        }
+        function toggleOther(field) {
+            const sel = document.getElementById(field);
+            const other = document.getElementById(field + 'Other');
+            if (!sel || !other) return;
+            if (sel.value === 'อื่นๆ') { other.classList.remove('hidden'); } else { other.classList.add('hidden'); other.value = ''; }
+        }
+        // คืนค่า: ถ้าเลือก "อื่นๆ" และพิมพ์ระบุ → ใช้ข้อความที่พิมพ์
+        function valWithOther(field) {
+            const sel = document.getElementById(field);
+            if (!sel) return '';
+            if (sel.value === 'อื่นๆ') {
+                const other = document.getElementById(field + 'Other');
+                const t = other ? other.value.trim() : '';
+                return t || 'อื่นๆ';
+            }
+            return sel.value;
+        }
+
+        async function loadDropdowns() {
+            try {
+                const data = await apiPost({ action: 'getDropdowns' });
+                if (data && data.ok && data.dropdowns) {
+                    DROPDOWN_FIELDS.forEach(f => { if (Array.isArray(data.dropdowns[f]) && data.dropdowns[f].length) dropdownData[f] = data.dropdowns[f]; });
+                }
+            } catch (e) { console.warn('ใช้ตัวเลือกดรอปดาวน์เริ่มต้น (โหลดจาก backend ไม่ได้)'); }
+            populateFormDropdowns();
+        }
+
+        // ===== On load =====
+        window.addEventListener('DOMContentLoaded', () => {
+            initDatePicker('atkPositiveDate');
+            initDatePicker('pcrDate');
+            setDatePickerValue('atkPositiveDate', new Date().toISOString().split('T')[0]);
+            populateFormDropdowns();
+            loadDropdowns();
+            updateDashboardCounters();
+            lucide.createIcons();
+        });
+
+        // ดึงรายงาน (ต้องเป็นแอดมิน)
+        async function loadReports() {
+            if (!APPS_SCRIPT_URL || !isAuthed()) return;
+            try {
+                const data = await apiPost(withAuth({ action: 'getReports' }));
+                if (data && data.ok && Array.isArray(data.reports)) {
+                    reports = data.reports;
+                    updateDashboardCounters();
+                    if (!document.getElementById('view-dashboard').classList.contains('hidden')) renderDashboard();
+                } else if (data && data.error === 'unauthorized') {
+                    clearAuth(); switchView('admin');
+                }
+            } catch (err) { console.error('โหลดรายงานไม่สำเร็จ:', err); }
         }
 
         // Custom Modal Helper
@@ -567,17 +722,17 @@
             const fullName = document.getElementById('fullName').value.trim();
             const age = document.getElementById('age').value.trim();
             const unit = document.getElementById('unit').value.trim();
-            const department = document.getElementById('department').value;
+            const department = valWithOther('department');
             const workGroup = document.getElementById('workGroup').value.trim();
             const missionGroup = document.getElementById('missionGroup').value;
             const position = document.getElementById('position').value.trim();
             const covidVaccineDoses = document.getElementById('covidVaccineDoses').value;
             const atkPositiveDate = document.getElementById('atkPositiveDate').value;
-            const exposureFrom = document.getElementById('exposureFrom').value;
+            const exposureFrom = valWithOther('exposureFrom');
             const contactPatient = document.getElementById('contactPatient').value.trim();
             const pcrDate = document.getElementById('pcrDate').value;
-            const treatmentPlace = document.getElementById('treatmentPlace').value;
-            const medication = document.getElementById('medication').value;
+            const treatmentPlace = valWithOther('treatmentPlace');
+            const medication = valWithOther('medication');
             const infectionEpisode = document.getElementById('infectionEpisode').value;
             const consent = document.getElementById('consentCheck').checked;
 
@@ -662,21 +817,10 @@
             showModal({
                 type: 'success',
                 title: 'บันทึกการรายงานสำเร็จ!',
-                message: `ระบบได้รับข้อมูลของ <strong>${fullName}</strong> เรียบร้อยแล้ว<br><span class="text-xs text-slate-500 mt-1 block">หน่วยงาน: ${department} | ${infectionEpisode} | ATK: ${atkPositiveDate}</span>`,
+                message: `ระบบได้รับข้อมูลของ <strong>${fullName}</strong> เรียบร้อยแล้ว<br><span class="text-xs text-slate-500 mt-1 block">หน่วยงาน: ${department} | ${infectionEpisode} | ATK: ${toDMY(atkPositiveDate)}</span>`,
                 actions: [
-                    { 
-                        label: 'ดูสรุปผลในระบบ', 
-                        primary: true, 
-                        onClick: () => {
-                            resetForm(true);
-                            switchView('dashboard');
-                        }
-                    },
-                    { 
-                        label: 'รายงานรายการใหม่', 
-                        primary: false, 
-                        onClick: () => resetForm(true) 
-                    }
+                    { label: 'รายงานรายการใหม่', primary: true, onClick: () => resetForm(true) },
+                    { label: 'ปิด', primary: false }
                 ]
             });
         });
@@ -685,8 +829,9 @@
         function resetForm(silent = false) {
             const doReset = () => {
                 document.getElementById('selfReportForm').reset();
-                const today = new Date().toISOString().split('T')[0];
-                document.getElementById('atkPositiveDate').value = today;
+                OTHER_FIELDS.forEach(f => { const o = document.getElementById(f + 'Other'); if (o) { o.value = ''; o.classList.add('hidden'); } });
+                setDatePickerValue('atkPositiveDate', new Date().toISOString().split('T')[0]);
+                setDatePickerValue('pcrDate', '');
             };
 
             if (silent) {
@@ -704,26 +849,253 @@
             }
         }
 
-        // Switch between Form View and Dashboard View
+        const TAB_ACTIVE = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-white text-sky-700 shadow-sm flex items-center gap-1.5';
+        const TAB_IDLE = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-600 hover:text-sky-700 flex items-center gap-1.5';
+
+        // Switch between Form and Admin areas
         function switchView(view) {
             const formView = document.getElementById('view-form');
-            const dashView = document.getElementById('view-dashboard');
+            const adminLogin = document.getElementById('view-admin-login');
+            const adminTabs = document.getElementById('admin-tabs');
             const tabForm = document.getElementById('tab-form');
-            const tabDash = document.getElementById('tab-dashboard');
+            const tabAdmin = document.getElementById('tab-admin');
+            const subs = document.querySelectorAll('.admin-sub');
 
-            if (view === 'form') {
-                formView.classList.remove('hidden');
-                dashView.classList.add('hidden');
-                tabForm.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-white text-sky-700 shadow-sm flex items-center gap-1.5';
-                tabDash.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-600 hover:text-sky-700 flex items-center gap-1.5';
+            const showAdminArea = (view === 'admin');
+            formView.classList.toggle('hidden', showAdminArea);
+            tabForm.className = showAdminArea ? TAB_IDLE : TAB_ACTIVE;
+            tabAdmin.className = showAdminArea ? TAB_ACTIVE : TAB_IDLE;
+
+            if (!showAdminArea) {
+                adminLogin.classList.add('hidden');
+                adminTabs.classList.add('hidden');
+                subs.forEach(s => s.classList.add('hidden'));
+            } else if (isAuthed()) {
+                adminLogin.classList.add('hidden');
+                adminTabs.classList.remove('hidden');
+                showAdminSub('dashboard');
             } else {
-                formView.classList.add('hidden');
-                dashView.classList.remove('hidden');
-                tabDash.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-white text-sky-700 shadow-sm flex items-center gap-1.5';
-                tabForm.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-600 hover:text-sky-700 flex items-center gap-1.5';
-                renderDashboard();
+                adminTabs.classList.add('hidden');
+                subs.forEach(s => s.classList.add('hidden'));
+                adminLogin.classList.remove('hidden');
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // Admin sub-tabs
+        function showAdminSub(sub) {
+            if (!isAuthed()) { switchView('admin'); return; }
+            document.querySelectorAll('.admin-sub').forEach(s => s.classList.add('hidden'));
+            document.querySelectorAll('.admin-subtab').forEach(b => {
+                b.className = 'admin-subtab flex-1 min-w-[120px] px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center justify-center gap-1.5 ' +
+                    (b.dataset.sub === sub ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-600 hover:bg-sky-50');
+            });
+            if (sub === 'dashboard') { document.getElementById('view-dashboard').classList.remove('hidden'); loadReports(); renderDashboard(); }
+            if (sub === 'dropdowns') { document.getElementById('view-dropdowns').classList.remove('hidden'); initDropdownManager(); }
+            if (sub === 'logins') { document.getElementById('view-logins').classList.remove('hidden'); loadLogins(); }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // ===== Admin login / logout =====
+        document.getElementById('adminLoginForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const username = document.getElementById('loginUser').value.trim();
+            const password = document.getElementById('loginPass').value;
+            const errEl = document.getElementById('loginError');
+            const btn = document.getElementById('loginBtn');
+            errEl.classList.add('hidden');
+            btn.disabled = true; btn.classList.add('opacity-60');
+            try {
+                const data = await apiPost({ action: 'login', username, password });
+                if (data && data.ok) {
+                    setAuth({ username, password });
+                    document.getElementById('loginPass').value = '';
+                    switchView('admin');
+                } else {
+                    errEl.textContent = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';
+                    errEl.classList.remove('hidden');
+                }
+            } catch (err) {
+                errEl.textContent = 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ (ตรวจสอบการ Deploy / อินเทอร์เน็ต)';
+                errEl.classList.remove('hidden');
+            } finally { btn.disabled = false; btn.classList.remove('opacity-60'); }
+        });
+        function adminLogout() { clearAuth(); reports = []; switchView('form'); }
+
+        // ===== Dropdown manager =====
+        let ddEditing = { field: null, values: [] };
+        function initDropdownManager() {
+            const sel = document.getElementById('ddFieldSelect');
+            if (!sel.options.length) {
+                DROPDOWN_FIELDS.forEach(f => { const o = document.createElement('option'); o.value = f; o.textContent = DROPDOWN_LABELS[f] || f; sel.appendChild(o); });
+            }
+            ddEditing.field = sel.value || DROPDOWN_FIELDS[0];
+            renderDropdownEditor();
+        }
+        function renderDropdownEditor() {
+            const field = document.getElementById('ddFieldSelect').value;
+            ddEditing.field = field;
+            ddEditing.values = (dropdownData[field] || []).slice();
+            const box = document.getElementById('ddEditor');
+            box.innerHTML = ddEditing.values.map((v, i) => `
+                <div class="flex items-center gap-2 bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">
+                    <input type="text" value="${String(v).replace(/"/g, '&quot;')}" onchange="ddEditing.values[${i}]=this.value" class="flex-1 bg-transparent text-sm outline-none">
+                    <button type="button" onclick="removeDropdownValue(${i})" class="text-rose-500 hover:text-rose-700"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>`).join('') || '<p class="text-sm text-slate-400">ยังไม่มีตัวเลือก</p>';
+            if (window.lucide) lucide.createIcons();
+        }
+        function addDropdownValue() {
+            const inp = document.getElementById('ddNewValue');
+            const v = inp.value.trim();
+            if (!v) return;
+            ddEditing.values.push(v); inp.value = '';
+            dropdownData[ddEditing.field] = ddEditing.values.slice();
+            renderDropdownEditor();
+        }
+        function removeDropdownValue(i) {
+            ddEditing.values.splice(i, 1);
+            dropdownData[ddEditing.field] = ddEditing.values.slice();
+            renderDropdownEditor();
+        }
+        async function saveDropdownField() {
+            dropdownData[ddEditing.field] = ddEditing.values.slice();
+            try {
+                const data = await apiPost(withAuth({ action: 'saveDropdown', field: ddEditing.field, values: ddEditing.values }));
+                if (data && data.ok) {
+                    populateFormDropdowns();
+                    showModal({ type: 'success', title: 'บันทึกแล้ว', message: 'อัปเดตตัวเลือก "' + (DROPDOWN_LABELS[ddEditing.field] || ddEditing.field) + '" เรียบร้อย', actions: [{ label: 'ตกลง', primary: true }] });
+                } else { throw new Error(data && data.error || 'ไม่สำเร็จ'); }
+            } catch (err) {
+                showModal({ type: 'error', title: 'บันทึกไม่สำเร็จ', message: String(err), actions: [{ label: 'ตกลง', primary: true }] });
+            }
+        }
+
+        // ===== Login accounts manager =====
+        async function loadLogins() {
+            const box = document.getElementById('loginList');
+            box.innerHTML = '<p class="text-sm text-slate-400">กำลังโหลด...</p>';
+            try {
+                const data = await apiPost(withAuth({ action: 'getLogins' }));
+                if (data && data.ok && Array.isArray(data.users)) {
+                    box.innerHTML = data.users.map(u => `
+                        <div class="flex items-center justify-between bg-slate-50 rounded-xl px-4 py-2.5 border border-slate-100">
+                            <span class="text-sm font-medium text-slate-700 flex items-center gap-2"><i data-lucide="user" class="w-4 h-4 text-sky-500"></i>${String(u).replace(/</g,'&lt;')}</span>
+                            <button type="button" onclick="deleteLogin('${String(u).replace(/'/g,"\\'")}')" class="text-rose-500 hover:text-rose-700 text-xs flex items-center gap-1"><i data-lucide="trash-2" class="w-4 h-4"></i>ลบ</button>
+                        </div>`).join('');
+                    if (window.lucide) lucide.createIcons();
+                } else { box.innerHTML = '<p class="text-sm text-rose-500">โหลดไม่สำเร็จ</p>'; }
+            } catch (e) { box.innerHTML = '<p class="text-sm text-rose-500">เชื่อมต่อไม่ได้</p>'; }
+        }
+        async function upsertLogin() {
+            const u = document.getElementById('newLoginUser').value.trim();
+            const p = document.getElementById('newLoginPass').value;
+            if (!u || !p) { showModal({ type: 'error', title: 'ข้อมูลไม่ครบ', message: 'กรุณากรอกชื่อผู้ใช้และรหัสผ่าน', actions: [{ label: 'ตกลง', primary: true }] }); return; }
+            const data = await apiPost(withAuth({ action: 'upsertLogin', targetUser: u, targetPassword: p }));
+            if (data && data.ok) { document.getElementById('newLoginUser').value = ''; document.getElementById('newLoginPass').value = ''; loadLogins(); }
+            else { showModal({ type: 'error', title: 'ไม่สำเร็จ', message: String(data && data.error || ''), actions: [{ label: 'ตกลง', primary: true }] }); }
+        }
+        function deleteLogin(u) {
+            showModal({ type: 'info', title: 'ลบบัญชี ' + u + '?', message: 'ยืนยันการลบบัญชีผู้ดูแลนี้', actions: [
+                { label: 'ยกเลิก', primary: false },
+                { label: 'ลบ', primary: true, onClick: async () => {
+                    const data = await apiPost(withAuth({ action: 'deleteLogin', targetUser: u }));
+                    if (data && data.ok) loadLogins();
+                    else showModal({ type: 'error', title: 'ลบไม่สำเร็จ', message: String(data && data.error || ''), actions: [{ label: 'ตกลง', primary: true }] });
+                } }
+            ] });
+        }
+
+        // ===== Premium themed date picker =====
+        const DP_THAI_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+        const DP_DOW = ['อา','จ','อ','พ','พฤ','ศ','ส'];
+        function closeAllPickers() { document.querySelectorAll('.dp-pop').forEach(p => p.classList.add('hidden')); }
+        document.addEventListener('click', e => { if (!e.target.closest('.dp-wrap')) closeAllPickers(); });
+
+        function initDatePicker(hiddenId) {
+            const hidden = document.getElementById(hiddenId);
+            if (!hidden || hidden.dataset.dpInit) return;
+            hidden.dataset.dpInit = '1';
+            const wrap = document.createElement('div'); wrap.className = 'relative dp-wrap';
+            hidden.parentNode.insertBefore(wrap, hidden);
+            hidden.type = 'hidden'; wrap.appendChild(hidden);
+            const btn = document.createElement('button'); btn.type = 'button';
+            btn.className = 'w-full text-left rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition flex items-center justify-between';
+            btn.innerHTML = '<span class="dp-text text-slate-400">เลือกวันที่</span><i data-lucide="calendar-days" class="w-4 h-4 text-sky-500"></i>';
+            wrap.appendChild(btn);
+            const pop = document.createElement('div'); pop.className = 'dp-pop hidden absolute z-40 mt-2 w-[18rem] bg-white rounded-2xl border border-sky-100 shadow-xl shadow-sky-900/10 p-3';
+            wrap.appendChild(pop);
+            hidden._dp = { btn, pop, viewY: null, viewM: null };
+            btn.addEventListener('click', ev => {
+                ev.stopPropagation();
+                const isOpen = !pop.classList.contains('hidden');
+                closeAllPickers();
+                if (!isOpen) { seedView(hiddenId); renderCalendar(hiddenId); pop.classList.remove('hidden'); }
+            });
+            renderDisplay(hiddenId);
+        }
+        function seedView(id) {
+            const h = document.getElementById(id); const dp = h._dp;
+            const base = h.value ? new Date(h.value) : new Date();
+            dp.viewY = base.getFullYear(); dp.viewM = base.getMonth();
+        }
+        function setDatePickerValue(id, iso) {
+            const h = document.getElementById(id); if (!h) return;
+            h.value = iso || '';
+            renderDisplay(id);
+        }
+        function renderDisplay(id) {
+            const h = document.getElementById(id); if (!h || !h._dp) return;
+            const txt = h._dp.btn.querySelector('.dp-text');
+            if (h.value) {
+                const [y, m, d] = h.value.split('-');
+                txt.textContent = parseInt(d,10) + ' ' + DP_THAI_MONTHS[parseInt(m,10)-1] + ' ' + (parseInt(y,10)+543);
+                txt.className = 'dp-text text-slate-800 font-medium';
+            } else {
+                txt.textContent = 'เลือกวันที่'; txt.className = 'dp-text text-slate-400';
+            }
+        }
+        function renderCalendar(id) {
+            const h = document.getElementById(id); const dp = h._dp;
+            const y = dp.viewY, m = dp.viewM;
+            const first = new Date(y, m, 1).getDay();
+            const days = new Date(y, m + 1, 0).getDate();
+            const todayISO = new Date().toISOString().split('T')[0];
+            const pad = n => String(n).padStart(2, '0');
+            let cells = '';
+            for (let i = 0; i < first; i++) cells += '<div></div>';
+            for (let d = 1; d <= days; d++) {
+                const iso = `${y}-${pad(m+1)}-${pad(d)}`;
+                const isSel = h.value === iso;
+                const isToday = todayISO === iso;
+                const base = 'h-8 w-8 flex items-center justify-center rounded-full text-sm cursor-pointer transition mx-auto';
+                const cls = isSel ? 'bg-gradient-to-br from-sky-500 to-blue-600 text-white font-semibold shadow' : (isToday ? 'ring-1 ring-sky-300 text-sky-700 hover:bg-sky-50' : 'text-slate-700 hover:bg-sky-50');
+                cells += `<div class="${base} ${cls}" onclick="pickDate('${id}','${iso}')">${d}</div>`;
+            }
+            dp.pop.innerHTML = `
+                <div class="flex items-center justify-between mb-2">
+                    <button type="button" onclick="dpNav('${id}',-1)" class="w-7 h-7 rounded-lg hover:bg-sky-50 text-slate-600 flex items-center justify-center"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                    <span class="text-sm font-semibold text-slate-800">${DP_THAI_MONTHS[m]} ${y + 543}</span>
+                    <button type="button" onclick="dpNav('${id}',1)" class="w-7 h-7 rounded-lg hover:bg-sky-50 text-slate-600 flex items-center justify-center"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                </div>
+                <div class="grid grid-cols-7 gap-1 mb-1 text-[11px] text-slate-400 text-center">${DP_DOW.map(d => `<div>${d}</div>`).join('')}</div>
+                <div class="grid grid-cols-7 gap-1">${cells}</div>
+                <div class="flex justify-between mt-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="pickDate('${id}','${todayISO}')" class="text-xs text-sky-600 font-medium hover:underline">วันนี้</button>
+                    <button type="button" onclick="pickDate('${id}','')" class="text-xs text-slate-400 hover:text-rose-500">ล้างวันที่</button>
+                </div>`;
+            if (window.lucide) lucide.createIcons();
+        }
+        function dpNav(id, delta) {
+            const dp = document.getElementById(id)._dp;
+            dp.viewM += delta;
+            if (dp.viewM < 0) { dp.viewM = 11; dp.viewY--; }
+            if (dp.viewM > 11) { dp.viewM = 0; dp.viewY++; }
+            renderCalendar(id);
+        }
+        function pickDate(id, iso) {
+            setDatePickerValue(id, iso);
+            document.getElementById(id)._dp.pop.classList.add('hidden');
         }
 
         // Update KPI counters

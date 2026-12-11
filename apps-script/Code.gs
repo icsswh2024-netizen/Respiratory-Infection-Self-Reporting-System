@@ -1,106 +1,215 @@
 /**
- * Backend สำหรับ "แบบรายงานตนเองการติดเชื้อโควิด-19 ของเจ้าหน้าที่โรงพยาบาล"
- * เขียนต่อท้ายชีตเดิม (แท็บ "แบบตอบกลับ") ให้ตรงคอลัมน์ A–R และอ่านกลับมาแสดงบนแดชบอร์ด
+ * Backend "แบบรายงานตนเองการติดเชื้อโควิด-19 ของเจ้าหน้าที่โรงพยาบาล"
+ * - บันทึก/อ่านข้อมูลลงชีต "แบบตอบกลับ" (คอลัมน์ A–R)
+ * - ระบบล็อกอินแอดมิน (ชีต "Login") — การดูสรุปผล/ประวัติต้องยืนยันตัวตน
+ * - จัดการตัวเลือกดรอปดาวน์ (ชีต "Dropdowns") แก้ได้โดยไม่ต้องแก้โค้ด
  *
- * โครงสร้างคอลัมน์ (ต้องตรงกับหัวตารางเดิม):
- *   A ประทับเวลา | B เดือน | C ปี | D ชื่อ-นามสกุล | E อายุ | F หน่วยงาน | G หน่วยงาน(มาตรฐาน)
- *   H กลุ่มงาน | I กลุ่มภารกิจ | J ตำแหน่ง | K จำนวนวัคซีนโควิด-19 | L วันที่ ATK positive
- *   M สัมผัสเชื้อจาก | N ชื่อผู้ป่วยที่สัมผัส/HN | O วันที่ PCR Detected | P สถานที่รักษา
- *   Q ยาที่ได้รับ | R ครั้งที่ติดเชื้อ
+ * ทุกคำสั่งส่งผ่าน POST (body เป็น JSON string, content-type text/plain เลี่ยง CORS preflight)
+ * โดยมีฟิลด์ "action" ระบุชนิดคำสั่ง:
+ *   submit        (เปิด)    : บันทึกแบบรายงาน 1 รายการ
+ *   getDropdowns  (เปิด)    : ดึงตัวเลือกดรอปดาวน์ไปแสดงในฟอร์ม
+ *   login         (เปิด)    : ตรวจรหัสแอดมิน
+ *   getReports    (แอดมิน)  : ดึงรายงานทั้งหมด (ต้องมี username/password ถูกต้อง)
+ *   saveDropdown  (แอดมิน)  : บันทึกตัวเลือกดรอปดาวน์ของ 1 ฟิลด์
+ *   getLogins     (แอดมิน)  : รายชื่อบัญชีแอดมิน (ไม่คืนรหัสผ่าน)
+ *   upsertLogin   (แอดมิน)  : เพิ่ม/แก้รหัสบัญชี
+ *   deleteLogin   (แอดมิน)  : ลบบัญชี
  *
- * วิธี deploy (ทำครั้งเดียว) — ดูรายละเอียดใน DEPLOY-TH.md:
- *   1) เปิด Google Sheet เดิม -> เมนู Extensions (ส่วนขยาย) -> Apps Script
- *   2) วางโค้ดนี้ -> Save
- *   3) Deploy -> New deployment -> Web app
- *        Execute as: Me | Who has access: Anyone -> Deploy -> Authorize
- *   4) คัดลอก Web app URL (ลงท้าย /exec) ไปวางใน index.html ที่ const APPS_SCRIPT_URL = '...';
+ * deploy: ดู apps-script/DEPLOY-TH.md (Who has access = Anyone)
  */
 
-const SHEET_ID   = '';              // '' = ใช้ชีตที่ผูกกับสคริปต์นี้ (แนะนำ) | หรือใส่ ID ของชีตเป้าหมาย
-const SHEET_NAME = 'แบบตอบกลับ';    // ชื่อแท็บที่เก็บข้อมูล (ต้องตรงกับของเดิม)
+const SHEET_ID      = '';
+const DATA_SHEET    = 'แบบตอบกลับ';
+const LOGIN_SHEET   = 'Login';
+const DROPDOWN_SHEET = 'Dropdowns';
 
 const THAI_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน',
                      'กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 
-// ลำดับ key ให้ตรงกับคอลัมน์ A–R (A ประทับเวลา จัดการแยกต่างหาก)
+// ลำดับ key ให้ตรงกับคอลัมน์ B–R (A ประทับเวลา จัดการแยก)
 const FIELD_ORDER = [
   'month', 'year', 'fullName', 'age', 'unit', 'department', 'workGroup',
   'missionGroup', 'position', 'covidVaccineDoses', 'atkPositiveDate', 'exposureFrom',
   'contactPatient', 'pcrDate', 'treatmentPlace', 'medication', 'infectionEpisode'
 ];
 
-function getSheet_() {
+// ลำดับฟิลด์ดรอปดาวน์ + ค่าเริ่มต้น (ใช้ seed ครั้งแรกถ้าชีตว่าง)
+const DROPDOWN_FIELDS = ['department','missionGroup','covidVaccineDoses','exposureFrom','treatmentPlace','medication','infectionEpisode'];
+const DEFAULT_DROPDOWNS = {
+  department: ['กลุ่มการพยาบาล','ER','ICU','Stroke unit','OPD1','OPD2','อญ','อช','ศช','ศญ','ไตเทียม','สูติกรรม','วิสัญญี','เคมีบำบัด','ห้องส่องกระเพาะ','CSSD','ศูนย์เปล','พิเศษ6/1-2','พิเศษ6/3-4','ทันตกรรม','พยาธิวิทยาคลินิก','งานรังสีวิทยา','เภสัชกรรม','เวชกรรมฟื้นฟู','อาชีวอนามัย','สำนักงานแพทย์','จิตเวชและยาเสพติด','วสค','สังคมสงเคราะห์','โภชนศาสตร์','งานประกันสุขภาพ','งานวิชาการ','ICT','อำนวยการ','งานบริหาร','การเงิน','งานบัญชี','งานทรัพยากรบุคคล','งานแผนนโยบาย','ศูนย์จำหน่าย','ศูนย์สะอาด','งานซักฟอก','งานสนาม','อื่นๆ'],
+  missionGroup: ['กลุ่มภารกิจด้านการพยาบาล','กลุ่มภารกิจทุติยภูมิ และตติยภูมิ','กลุ่มภารกิจอำนวยการ','กลุ่มภารกิจพัฒนาระบบบริการฯ','กลุ่มภารกิจบริการปฐมภูมิ'],
+  covidVaccineDoses: ['ยังไม่ได้รับ','1 เข็ม','2 เข็ม','3 เข็ม','4 เข็ม','5 เข็ม','6 เข็ม','7 เข็ม','มากกว่า 7 เข็ม'],
+  exposureFrom: ['ชุมชน','ครอบครัว','เพื่อนร่วมงาน','ผู้ป่วย','ไม่ทราบ','ไม่แน่ใจ','อื่นๆ'],
+  treatmentPlace: ['HI','OPSI','อื่นๆ'],
+  medication: ['Molnupiravir','Favipiravir','ไม่ได้รับยา','อื่นๆ'],
+  infectionEpisode: ['ครั้งที่ 1','ครั้งที่ 2','ครั้งที่ 3','ครั้งที่ 4']
+};
+
+/* ---------- utils ---------- */
+function ss_() {
   const ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
-  if (!ss) throw new Error('หา Spreadsheet ไม่พบ: ตั้งค่า SHEET_ID หรือใช้สคริปต์ที่ผูกกับชีต');
-  const sh = ss.getSheetByName(SHEET_NAME);
-  if (!sh) throw new Error('ไม่พบแท็บชื่อ "' + SHEET_NAME + '" ในชีต');
+  if (!ss) throw new Error('หา Spreadsheet ไม่พบ');
+  return ss;
+}
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+function fmtDate_(v) {
+  if (v instanceof Date) return v.getDate() + '/' + (v.getMonth() + 1) + '/' + v.getFullYear();
+  return v == null ? '' : String(v);
+}
+function sheetOrCreate_(name, headerRow) {
+  const ss = ss_();
+  let sh = ss.getSheetByName(name);
+  if (!sh) sh = ss.insertSheet(name);
+  if (headerRow && sh.getLastRow() === 0) {
+    sh.appendRow(headerRow);
+    sh.getRange(1, 1, 1, headerRow.length).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
   return sh;
 }
 
-function json_(obj) {
-  return ContentService
-    .createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-function fmtDate_(v) {
-  if (v instanceof Date) {
-    return v.getDate() + '/' + (v.getMonth() + 1) + '/' + v.getFullYear();
+/* ---------- Login ---------- */
+function loginSheet_() {
+  const sh = sheetOrCreate_(LOGIN_SHEET, ['username', 'password']);
+  if (sh.getLastRow() < 2) {
+    // seed บัญชีเริ่มต้น — แนะนำให้เปลี่ยนรหัสทันทีผ่านแท็บ "ข้อมูลล็อกอิน" หรือแก้ในชีตนี้
+    sh.appendRow(['admin', 'admin1234']);
   }
-  return v == null ? '' : String(v);
+  return sh;
+}
+function readLogins_() {
+  const v = loginSheet_().getDataRange().getValues();
+  v.shift();
+  return v.filter(function (r) { return String(r[0]).trim() !== ''; })
+          .map(function (r) { return { username: String(r[0]).trim(), password: String(r[1]) }; });
+}
+function checkAuth_(body) {
+  const u = String(body.username || '').trim();
+  const p = String(body.password || '');
+  if (!u) return false;
+  return readLogins_().some(function (row) { return row.username === u && row.password === p; });
 }
 
-/** GET: ส่งรายงานทั้งหมดกลับ (ใหม่สุดอยู่บน) */
+/* ---------- Dropdowns ---------- */
+function dropdownSheet_() {
+  const sh = sheetOrCreate_(DROPDOWN_SHEET, ['field', 'value']);
+  if (sh.getLastRow() < 2) {
+    const rows = [];
+    DROPDOWN_FIELDS.forEach(function (f) {
+      (DEFAULT_DROPDOWNS[f] || []).forEach(function (val) { rows.push([f, val]); });
+    });
+    if (rows.length) sh.getRange(2, 1, rows.length, 2).setValues(rows);
+  }
+  return sh;
+}
+function readDropdowns_() {
+  const v = dropdownSheet_().getDataRange().getValues();
+  v.shift();
+  const map = {};
+  DROPDOWN_FIELDS.forEach(function (f) { map[f] = []; });
+  v.forEach(function (r) {
+    const f = String(r[0]).trim(), val = String(r[1]).trim();
+    if (f && val) { if (!map[f]) map[f] = []; map[f].push(val); }
+  });
+  return map;
+}
+function saveDropdown_(field, values) {
+  if (DROPDOWN_FIELDS.indexOf(field) === -1) throw new Error('ฟิลด์ไม่ถูกต้อง: ' + field);
+  const sh = dropdownSheet_();
+  const v = sh.getDataRange().getValues();
+  const header = v.shift();
+  const kept = v.filter(function (r) { return String(r[0]).trim() !== field; });
+  const next = [header].concat(kept);
+  (values || []).forEach(function (val) {
+    val = String(val).trim();
+    if (val) next.push([field, val]);
+  });
+  sh.clearContents();
+  sh.getRange(1, 1, next.length, 2).setValues(next);
+  sh.getRange(1, 1, 1, 2).setFontWeight('bold');
+}
+
+/* ---------- Reports ---------- */
+function appendReport_(body) {
+  const sh = sheetOrCreate_(DATA_SHEET);
+  const now = new Date();
+  body.month = THAI_MONTHS[now.getMonth()];
+  body.year = String(now.getFullYear() + 543);
+  const row = [now].concat(FIELD_ORDER.map(function (k) { return body[k] == null ? '' : body[k]; }));
+  sh.appendRow(row);
+}
+function readReports_() {
+  const sh = sheetOrCreate_(DATA_SHEET);
+  const values = sh.getDataRange().getValues();
+  values.shift();
+  return values
+    .filter(function (row) { return String(row[3] || '').trim() !== ''; })
+    .map(function (row) {
+      return {
+        timestamp: fmtDate_(row[0]), month: row[1] || '', year: row[2] || '',
+        fullName: row[3] || '', age: row[4] || '', unit: row[5] || '', department: row[6] || '',
+        workGroup: row[7] || '', missionGroup: row[8] || '', position: row[9] || '',
+        covidVaccineDoses: row[10] || '', atkPositiveDate: fmtDate_(row[11]), exposureFrom: row[12] || '',
+        contactPatient: row[13] || '', pcrDate: fmtDate_(row[14]), treatmentPlace: row[15] || '',
+        medication: row[16] || '', infectionEpisode: row[17] || ''
+      };
+    })
+    .reverse();
+}
+
+/* ---------- entry points ---------- */
 function doGet() {
-  try {
-    const sh = getSheet_();
-    const values = sh.getDataRange().getValues();
-    values.shift(); // ตัดหัวตารางออก
-    const reports = values
-      .filter(function (row) { return String(row[3] || '').trim() !== ''; }) // ต้องมีชื่อ (คอลัมน์ D)
-      .map(function (row) {
-        return {
-          timestamp: fmtDate_(row[0]),
-          month: row[1] || '',
-          year: row[2] || '',
-          fullName: row[3] || '',
-          age: row[4] || '',
-          unit: row[5] || '',
-          department: row[6] || '',
-          workGroup: row[7] || '',
-          missionGroup: row[8] || '',
-          position: row[9] || '',
-          covidVaccineDoses: row[10] || '',
-          atkPositiveDate: fmtDate_(row[11]),
-          exposureFrom: row[12] || '',
-          contactPatient: row[13] || '',
-          pcrDate: fmtDate_(row[14]),
-          treatmentPlace: row[15] || '',
-          medication: row[16] || '',
-          infectionEpisode: row[17] || ''
-        };
-      })
-      .reverse();
-    return json_({ ok: true, count: reports.length, reports: reports });
-  } catch (err) {
-    return json_({ ok: false, error: String(err) });
-  }
+  // ไม่คืนข้อมูลใดๆ เพื่อความปลอดภัย — ข้อมูลทั้งหมดต้องผ่าน POST + ยืนยันตัวตน
+  return json_({ ok: true, service: 'COVID-19 staff self-report API' });
 }
 
-/** POST: บันทึกรายงาน 1 รายการ ต่อท้ายแท็บ (body = JSON string, content-type text/plain เลี่ยง CORS preflight) */
 function doPost(e) {
   try {
     const body = JSON.parse(e.postData.contents);
-    const sh = getSheet_();
-    const now = new Date();
-    // ประทับเวลา (A) + เดือน/ปี (B,C) คำนวณฝั่งเซิร์ฟเวอร์เพื่อความถูกต้อง
-    body.month = THAI_MONTHS[now.getMonth()];
-    body.year = String(now.getFullYear() + 543);
-    const row = [now].concat(FIELD_ORDER.map(function (k) {
-      return body[k] == null ? '' : body[k];
-    }));
-    sh.appendRow(row);
-    return json_({ ok: true });
+    const action = body.action || 'submit';
+
+    // ---- เปิดให้ทุกคน ----
+    if (action === 'submit') { appendReport_(body); return json_({ ok: true }); }
+    if (action === 'getDropdowns') { return json_({ ok: true, dropdowns: readDropdowns_() }); }
+    if (action === 'login') { return json_({ ok: checkAuth_(body) }); }
+
+    // ---- ต้องเป็นแอดมิน ----
+    if (!checkAuth_(body)) return json_({ ok: false, error: 'unauthorized' });
+
+    if (action === 'getReports') return json_({ ok: true, reports: readReports_() });
+    if (action === 'saveDropdown') { saveDropdown_(body.field, body.values); return json_({ ok: true }); }
+    if (action === 'getLogins') return json_({ ok: true, users: readLogins_().map(function (u) { return u.username; }) });
+    if (action === 'upsertLogin') {
+      const sh = loginSheet_();
+      const v = sh.getDataRange().getValues(); const header = v.shift();
+      const uname = String(body.targetUser || '').trim();
+      const pwd = String(body.targetPassword || '');
+      if (!uname || !pwd) return json_({ ok: false, error: 'ต้องระบุ username และ password' });
+      let found = false;
+      v.forEach(function (r) { if (String(r[0]).trim() === uname) { r[1] = pwd; found = true; } });
+      if (!found) v.push([uname, pwd]);
+      const next = [header].concat(v);
+      sh.clearContents();
+      sh.getRange(1, 1, next.length, 2).setValues(next);
+      sh.getRange(1, 1, 1, 2).setFontWeight('bold');
+      return json_({ ok: true });
+    }
+    if (action === 'deleteLogin') {
+      const uname = String(body.targetUser || '').trim();
+      const logins = readLogins_();
+      if (logins.length <= 1) return json_({ ok: false, error: 'ต้องเหลือบัญชีแอดมินอย่างน้อย 1 บัญชี' });
+      const sh = loginSheet_();
+      const kept = logins.filter(function (u) { return u.username !== uname; });
+      sh.clearContents();
+      sh.getRange(1, 1, 1, 2).setValues([['username', 'password']]);
+      if (kept.length) sh.getRange(2, 1, kept.length, 2).setValues(kept.map(function (u) { return [u.username, u.password]; }));
+      sh.getRange(1, 1, 1, 2).setFontWeight('bold');
+      return json_({ ok: true });
+    }
+
+    return json_({ ok: false, error: 'unknown action: ' + action });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
   }
