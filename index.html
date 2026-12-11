@@ -660,6 +660,11 @@
         // Initialize Lucide icons
         lucide.createIcons();
 
+        // ===== Backend config (Google Apps Script Web App) =====
+        // วาง URL ของ Web App (ลงท้ายด้วย /exec) ไว้ด้านล่าง
+        // ถ้าปล่อยเป็น '' ระบบจะทำงานแบบ demo ในหน่วยความจำ (รีเฟรชแล้วข้อมูลหาย)
+        const APPS_SCRIPT_URL = '';
+
         // In-memory state pre-populated with realistic sample records for immediate demonstration
         let reports = [
             {
@@ -710,7 +715,37 @@
             document.getElementById('reportDate').value = today;
             document.getElementById('testDate').value = today;
             updateDashboardCounters();
+            loadReports();
         });
+
+        // Load reports from backend (Google Apps Script). Falls back to demo data if not configured.
+        async function loadReports() {
+            if (!APPS_SCRIPT_URL) return; // demo mode
+            try {
+                const res = await fetch(APPS_SCRIPT_URL, { method: 'GET' });
+                const data = await res.json();
+                if (data && data.ok && Array.isArray(data.reports)) {
+                    reports = data.reports;
+                    updateDashboardCounters();
+                    if (!document.getElementById('view-dashboard').classList.contains('hidden')) {
+                        renderDashboard();
+                    }
+                }
+            } catch (err) {
+                console.error('โหลดข้อมูลจาก backend ไม่สำเร็จ:', err);
+            }
+        }
+
+        // Send one report to backend. Uses text/plain to avoid CORS preflight on Apps Script.
+        async function saveReportToBackend(report) {
+            if (!APPS_SCRIPT_URL) return { ok: true, offline: true };
+            const res = await fetch(APPS_SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(report)
+            });
+            return res.json();
+        }
 
         // Toggle Flu Subtype selection panel when Influenza or Combo is selected
         function toggleFluSubtype() {
@@ -924,6 +959,27 @@
 
             reports.unshift(newReport);
             updateDashboardCounters();
+
+            // บันทึกลง Google Sheet ผ่าน Apps Script (ถ้าตั้งค่า URL ไว้) — ทำเบื้องหลัง
+            saveReportToBackend(newReport)
+                .then(result => {
+                    if (result && result.ok === false) {
+                        showModal({
+                            type: 'error',
+                            title: 'บันทึกลงฐานข้อมูลไม่สำเร็จ',
+                            message: 'ระบบรับข้อมูลหน้าจอแล้ว แต่ส่งเข้า Google Sheet ไม่สำเร็จ<br><span class="text-xs text-slate-500">' + (result.error || '') + '</span>',
+                            actions: [{ label: 'ตกลง', primary: true }]
+                        });
+                    }
+                })
+                .catch(err => {
+                    showModal({
+                        type: 'error',
+                        title: 'เชื่อมต่อฐานข้อมูลไม่สำเร็จ',
+                        message: 'ระบบรับข้อมูลหน้าจอแล้ว แต่ส่งเข้า Google Sheet ไม่ได้ (ตรวจสอบอินเทอร์เน็ตหรือ URL ของ Apps Script)<br><span class="text-xs text-slate-500">' + err + '</span>',
+                        actions: [{ label: 'ตกลง', primary: true }]
+                    });
+                });
 
             showModal({
                 type: 'success',
