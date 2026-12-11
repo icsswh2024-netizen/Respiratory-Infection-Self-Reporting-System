@@ -1212,8 +1212,30 @@
             lucide.createIcons();
         }
 
+        // Popup "กำลังโหลด/บันทึก" (ไม่มีปุ่ม) + ฟังก์ชันปิด
+        function showLoadingModal(title, message) {
+            const overlay = document.getElementById('modalOverlay');
+            const iconEl = document.getElementById('modalIcon');
+            const titleEl = document.getElementById('modalTitle');
+            const msgEl = document.getElementById('modalMessage');
+            const actionsEl = document.getElementById('modalActions');
+            iconEl.className = 'w-14 h-14 rounded-2xl mx-auto mb-4 flex items-center justify-center bg-sky-100 text-sky-600';
+            iconEl.innerHTML = '<i data-lucide="loader-2" class="w-8 h-8" style="animation:splashspin .8s linear infinite;"></i>';
+            titleEl.textContent = title || 'กำลังบันทึกข้อมูล';
+            msgEl.innerHTML = message || 'รอโหลดสักครู่ครับ/ค่ะ';
+            actionsEl.innerHTML = '';
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            lucide.createIcons();
+        }
+        function hideModal() {
+            const overlay = document.getElementById('modalOverlay');
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+        }
+
         // Form Submission Handler
-        document.getElementById('selfReportForm').addEventListener('submit', function(e) {
+        document.getElementById('selfReportForm').addEventListener('submit', async function(e) {
             e.preventDefault();
 
             const prefix = document.getElementById('prefix').value;
@@ -1319,30 +1341,38 @@
                 diseaseType, doctorLeave, testPlace, symptoms
             };
 
+            // แสดง popup "กำลังบันทึก — รอโหลดสักครู่ครับ/ค่ะ" ระหว่างส่งเข้า Google Sheet
+            showLoadingModal('กำลังบันทึกข้อมูล', 'รอโหลดสักครู่ครับ/ค่ะ');
+
+            let result;
+            try {
+                result = await saveReportToBackend(newReport);
+            } catch (err) {
+                hideModal();
+                showModal({
+                    type: 'error',
+                    title: 'เชื่อมต่อฐานข้อมูลไม่สำเร็จ',
+                    message: 'ส่งข้อมูลเข้า Google Sheet ไม่ได้ (ตรวจสอบอินเทอร์เน็ตหรือ URL ของ Apps Script)<br><span class="text-xs text-slate-500">' + err + '</span>',
+                    actions: [{ label: 'ตกลง', primary: true }]
+                });
+                return;
+            }
+
+            if (result && result.ok === false) {
+                hideModal();
+                showModal({
+                    type: 'error',
+                    title: 'บันทึกลงฐานข้อมูลไม่สำเร็จ',
+                    message: 'ส่งเข้า Google Sheet ไม่สำเร็จ โปรดลองใหม่อีกครั้ง<br><span class="text-xs text-slate-500">' + (result.error || '') + '</span>',
+                    actions: [{ label: 'ตกลง', primary: true }]
+                });
+                return;
+            }
+
+            // สำเร็จจริง — เก็บลง state แล้วแจ้งผล
             reports.unshift(newReport);
             updateDashboardCounters();
-
-            // บันทึกลง Google Sheet ผ่าน Apps Script (ถ้าตั้งค่า URL ไว้) — ทำเบื้องหลัง
-            saveReportToBackend(newReport)
-                .then(result => {
-                    if (result && result.ok === false) {
-                        showModal({
-                            type: 'error',
-                            title: 'บันทึกลงฐานข้อมูลไม่สำเร็จ',
-                            message: 'ระบบรับข้อมูลหน้าจอแล้ว แต่ส่งเข้า Google Sheet ไม่สำเร็จ<br><span class="text-xs text-slate-500">' + (result.error || '') + '</span>',
-                            actions: [{ label: 'ตกลง', primary: true }]
-                        });
-                    }
-                })
-                .catch(err => {
-                    showModal({
-                        type: 'error',
-                        title: 'เชื่อมต่อฐานข้อมูลไม่สำเร็จ',
-                        message: 'ระบบรับข้อมูลหน้าจอแล้ว แต่ส่งเข้า Google Sheet ไม่ได้ (ตรวจสอบอินเทอร์เน็ตหรือ URL ของ Apps Script)<br><span class="text-xs text-slate-500">' + err + '</span>',
-                        actions: [{ label: 'ตกลง', primary: true }]
-                    });
-                });
-
+            hideModal();
             showModal({
                 type: 'success',
                 title: 'บันทึกการรายงานสำเร็จ!',
