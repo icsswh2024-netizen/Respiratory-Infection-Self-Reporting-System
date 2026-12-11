@@ -25,9 +25,10 @@ const DROPDOWN_SHEET = 'Dropdowns';
 const SETTINGS_SHEET = 'Settings';
 
 // ค่าตั้งต้นของการตั้งค่าเว็บไซต์ (โลโก้ / ชื่อหัวมุมซ้ายบน / ฟุตเตอร์)
-const SETTINGS_KEYS = ['logoUrl','titlePrimary','titleSecondary','bannerTitle','bannerSubtitle','footerLeft','footerRight'];
+const SETTINGS_KEYS = ['logoUrl1','logoUrl2','titlePrimary','titleSecondary','bannerTitle','bannerSubtitle','footerLeft','footerRight'];
 const DEFAULT_SETTINGS = {
-  logoUrl: '',
+  logoUrl1: '',
+  logoUrl2: '',
   titlePrimary: 'ระบบรายงานตนเองโรคติดต่อทางเดินหายใจของบุคลากร',
   titleSecondary: 'Infection Control & Prevention',
   bannerTitle: 'แบบรายงานตนเองการโรคติดต่อทางเดินหายใจของบุคลากร โรงพยาบาลศรีสังวรสุโขทัย : Staff Self-Reporting System',
@@ -50,9 +51,10 @@ const FIELD_ORDER = [
 ];
 
 // ลำดับฟิลด์ดรอปดาวน์ + ค่าเริ่มต้น (ใช้ seed ครั้งแรกถ้าชีตว่าง)
-const DROPDOWN_FIELDS = ['diseaseType','department','missionGroup','covidVaccineDoses','exposureFrom','testPlace','treatmentPlace','medication','infectionEpisode','doctorLeave'];
+const DROPDOWN_FIELDS = ['diseaseType','department','missionGroup','position','covidVaccineDoses','exposureFrom','testPlace','treatmentPlace','medication','infectionEpisode','doctorLeave'];
 const DEFAULT_DROPDOWNS = {
   diseaseType: ['COVID-19','Influenza A/B (ไข้หวัดใหญ่)','Common Cold (ไข้หวัดทั่วไป)','RSV','มือเท้าปาก'],
+  position: ['พยาบาลวิชาชีพ','พยาบาลเทคนิค','ผู้ช่วยพยาบาล','พนักงานช่วยเหลือคนไข้','แพทย์','ทันตแพทย์','เภสัชกร','นักเทคนิคการแพทย์','นักกายภาพบำบัด','เจ้าพนักงานธุรการ','พนักงานทั่วไป','อื่นๆ'],
   doctorLeave: ['ไม่หยุด','หยุด'],
   testPlace: ['ตรวจเอง','ตรวจที่โรงพยาบาล','ตรวจที่สถานพยาบาล','คลินิก','อื่นๆ'],
   department: ['กลุ่มการพยาบาล','ER','ICU','Stroke unit','OPD1','OPD2','อญ','อช','ศช','ศญ','ไตเทียม','สูติกรรม','วิสัญญี','เคมีบำบัด','ห้องส่องกระเพาะ','CSSD','ศูนย์เปล','พิเศษ6/1-2','พิเศษ6/3-4','ทันตกรรม','พยาธิวิทยาคลินิก','งานรังสีวิทยา','เภสัชกรรม','เวชกรรมฟื้นฟู','อาชีวอนามัย','สำนักงานแพทย์','จิตเวชและยาเสพติด','วสค','สังคมสงเคราะห์','โภชนศาสตร์','งานประกันสุขภาพ','งานวิชาการ','ICT','อำนวยการ','งานบริหาร','การเงิน','งานบัญชี','งานทรัพยากรบุคคล','งานแผนนโยบาย','ศูนย์จำหน่าย','ศูนย์สะอาด','งานซักฟอก','งานสนาม','อื่นๆ'],

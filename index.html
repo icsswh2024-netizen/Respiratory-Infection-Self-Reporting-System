@@ -71,8 +71,10 @@
     <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-sky-100 shadow-sm">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
-                <div id="brandLogo" class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center text-white shadow-md shadow-sky-500/20 overflow-hidden shrink-0">
-                    <i data-lucide="shield-plus" class="w-6 h-6"></i>
+                <div id="brandLogos" class="flex items-center gap-2 shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center text-white shadow-md shadow-sky-500/20 overflow-hidden">
+                        <i data-lucide="shield-plus" class="w-6 h-6"></i>
+                    </div>
                 </div>
                 <div>
                     <span id="brandSecondary" class="text-xs font-semibold uppercase tracking-wider text-sky-600 block">Infection Control & Prevention</span>
@@ -153,8 +155,22 @@
                         <!-- ตำแหน่ง (J) -->
                         <div>
                             <label for="position" class="block text-sm font-medium text-slate-700 mb-1.5">ตำแหน่ง <span class="text-rose-500">*</span></label>
-                            <input type="text" id="position" name="position" placeholder="เช่น พยาบาลวิชาชีพ, เภสัชกร, พนง.ช่วยเหลือคนไข้" required
+                            <select id="position" name="position" required
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
+                                <option value="">-- เลือกตำแหน่ง --</option>
+                                <option value="พยาบาลวิชาชีพ">พยาบาลวิชาชีพ</option>
+                                <option value="พยาบาลเทคนิค">พยาบาลเทคนิค</option>
+                                <option value="ผู้ช่วยพยาบาล">ผู้ช่วยพยาบาล</option>
+                                <option value="พนักงานช่วยเหลือคนไข้">พนักงานช่วยเหลือคนไข้</option>
+                                <option value="แพทย์">แพทย์</option>
+                                <option value="ทันตแพทย์">ทันตแพทย์</option>
+                                <option value="เภสัชกร">เภสัชกร</option>
+                                <option value="นักเทคนิคการแพทย์">นักเทคนิคการแพทย์</option>
+                                <option value="นักกายภาพบำบัด">นักกายภาพบำบัด</option>
+                                <option value="เจ้าพนักงานธุรการ">เจ้าพนักงานธุรการ</option>
+                                <option value="พนักงานทั่วไป">พนักงานทั่วไป</option>
+                                <option value="อื่นๆ">อื่นๆ</option>
+                            </select>
                         </div>
 
                         <!-- หน่วยงานมาตรฐาน (G) -->
@@ -540,15 +556,25 @@
                 </div>
 
                 <div class="grid grid-cols-1 gap-5">
-                    <!-- โลโก้ -->
-                    <div>
-                        <label for="setLogoUrl" class="block text-sm font-medium text-slate-700 mb-1.5">โลโก้ (URL รูปภาพ)</label>
-                        <div class="flex items-center gap-3">
-                            <div id="setLogoPreview" class="w-12 h-12 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center text-white overflow-hidden shrink-0"><i data-lucide="image" class="w-5 h-5"></i></div>
-                            <input type="text" id="setLogoUrl" oninput="previewLogo()" placeholder="วางลิงก์รูปโลโก้ เช่น https://.../logo.png (เว้นว่าง = ใช้ไอคอนเริ่มต้น)"
-                                class="flex-1 rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
+                    <!-- โลโก้ 2 อัน (แสดงคู่กันมุมซ้ายบน) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="setLogoUrl1" class="block text-sm font-medium text-slate-700 mb-1.5">โลโก้ที่ 1 (URL รูปภาพ)</label>
+                            <div class="flex items-center gap-3">
+                                <div id="setLogoPreview1" class="w-12 h-12 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center text-white overflow-hidden shrink-0"><i data-lucide="image" class="w-5 h-5"></i></div>
+                                <input type="text" id="setLogoUrl1" oninput="previewLogos()" placeholder="วางลิงก์รูปโลโก้ (เว้นว่าง = ไม่แสดง)"
+                                    class="flex-1 rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
+                            </div>
                         </div>
-                        <p class="text-[11px] text-slate-400 mt-1">แนะนำรูปสี่เหลี่ยมจัตุรัส และโฮสต์รูปไว้ที่ลิงก์สาธารณะ (เช่น Google Drive แบบแชร์ลิงก์รูป, imgur ฯลฯ)</p>
+                        <div>
+                            <label for="setLogoUrl2" class="block text-sm font-medium text-slate-700 mb-1.5">โลโก้ที่ 2 (URL รูปภาพ)</label>
+                            <div class="flex items-center gap-3">
+                                <div id="setLogoPreview2" class="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 overflow-hidden shrink-0"><i data-lucide="image" class="w-5 h-5"></i></div>
+                                <input type="text" id="setLogoUrl2" oninput="previewLogos()" placeholder="วางลิงก์รูปโลโก้ (เว้นว่าง = ไม่แสดง)"
+                                    class="flex-1 rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 sm:col-span-2">แนะนำรูปสี่เหลี่ยมจัตุรัส โฮสต์รูปไว้ที่ลิงก์สาธารณะ (เช่น Google Drive แบบแชร์ลิงก์รูป, imgur) — ทั้งสองจะแสดงเรียงคู่กันที่มุมซ้ายบน (เว้นว่างทั้งคู่ = ใช้ไอคอนเริ่มต้น)</p>
                     </div>
 
                     <!-- ชื่อแบนเนอร์ (การ์ดฟ้าหน้าแรก) -->
@@ -655,18 +681,19 @@
 
         // Standard department (หน่วยงานมาตรฐาน) options — from the existing Google Form
         // ===== Dropdown config =====
-        const DROPDOWN_FIELDS = ['diseaseType','department','missionGroup','covidVaccineDoses','exposureFrom','testPlace','treatmentPlace','medication','infectionEpisode','doctorLeave'];
+        const DROPDOWN_FIELDS = ['diseaseType','department','missionGroup','position','covidVaccineDoses','exposureFrom','testPlace','treatmentPlace','medication','infectionEpisode','doctorLeave'];
         const DROPDOWN_LABELS = {
             diseaseType: 'โรคติดเชื้อที่มีอาการ',
-            department: 'หน่วยงาน', missionGroup: 'กลุ่มภารกิจ', covidVaccineDoses: 'จำนวนวัคซีนโควิด-19',
+            department: 'หน่วยงาน', missionGroup: 'กลุ่มภารกิจ', position: 'ตำแหน่ง', covidVaccineDoses: 'จำนวนวัคซีนโควิด-19',
             exposureFrom: 'สัมผัสเชื้อจาก', testPlace: 'สถานที่ตรวจ', treatmentPlace: 'สถานที่รักษา', medication: 'ยาที่ได้รับ', infectionEpisode: 'ครั้งที่ติดเชื้อ',
             doctorLeave: 'ความเห็นแพทย์หยุดงาน'
         };
-        const OTHER_FIELDS = ['department','exposureFrom','testPlace','treatmentPlace','medication']; // ช่องที่มี "อื่นๆ" + ระบุเอง
+        const OTHER_FIELDS = ['department','position','exposureFrom','testPlace','treatmentPlace','medication']; // ช่องที่มี "อื่นๆ" + ระบุเอง
         const FALLBACK_DROPDOWNS = {
             diseaseType: ['COVID-19','Influenza A/B (ไข้หวัดใหญ่)','Common Cold (ไข้หวัดทั่วไป)','RSV','มือเท้าปาก'],
             department: ['กลุ่มการพยาบาล','ER','ICU','Stroke unit','OPD1','OPD2','อญ','อช','ศช','ศญ','ไตเทียม','สูติกรรม','วิสัญญี','เคมีบำบัด','ห้องส่องกระเพาะ','CSSD','ศูนย์เปล','พิเศษ6/1-2','พิเศษ6/3-4','ทันตกรรม','พยาธิวิทยาคลินิก','งานรังสีวิทยา','เภสัชกรรม','เวชกรรมฟื้นฟู','อาชีวอนามัย','สำนักงานแพทย์','จิตเวชและยาเสพติด','วสค','สังคมสงเคราะห์','โภชนศาสตร์','งานประกันสุขภาพ','งานวิชาการ','ICT','อำนวยการ','งานบริหาร','การเงิน','งานบัญชี','งานทรัพยากรบุคคล','งานแผนนโยบาย','ศูนย์จำหน่าย','ศูนย์สะอาด','งานซักฟอก','งานสนาม','อื่นๆ'],
             missionGroup: ['กลุ่มภารกิจด้านการพยาบาล','กลุ่มภารกิจทุติยภูมิ และตติยภูมิ','กลุ่มภารกิจอำนวยการ','กลุ่มภารกิจพัฒนาระบบบริการฯ','กลุ่มภารกิจบริการปฐมภูมิ'],
+            position: ['พยาบาลวิชาชีพ','พยาบาลเทคนิค','ผู้ช่วยพยาบาล','พนักงานช่วยเหลือคนไข้','แพทย์','ทันตแพทย์','เภสัชกร','นักเทคนิคการแพทย์','นักกายภาพบำบัด','เจ้าพนักงานธุรการ','พนักงานทั่วไป','อื่นๆ'],
             covidVaccineDoses: ['ยังไม่ได้รับ','1 เข็ม','2 เข็ม','3 เข็ม','4 เข็ม','5 เข็ม','6 เข็ม','7 เข็ม','มากกว่า 7 เข็ม'],
             exposureFrom: ['ชุมชน','ครอบครัว','เพื่อนร่วมงาน','ผู้ป่วย','ไม่ทราบ','ไม่แน่ใจ','อื่นๆ'],
             testPlace: ['ตรวจเอง','ตรวจที่โรงพยาบาล','ตรวจที่สถานพยาบาล','คลินิก','อื่นๆ'],
@@ -779,7 +806,8 @@
 
         // ===== Site settings (โลโก้ / ชื่อหัว / ฟุตเตอร์) =====
         const DEFAULT_SETTINGS = {
-            logoUrl: '',
+            logoUrl1: '',
+            logoUrl2: '',
             titlePrimary: 'ระบบรายงานตนเองโรคติดต่อทางเดินหายใจของบุคลากร',
             titleSecondary: 'Infection Control & Prevention',
             bannerTitle: 'แบบรายงานตนเองการโรคติดต่อทางเดินหายใจของบุคลากร โรงพยาบาลศรีสังวรสุโขทัย : Staff Self-Reporting System',
@@ -794,7 +822,7 @@
             const sec = document.getElementById('brandSecondary');
             const fl = document.getElementById('footerLeft');
             const fr = document.getElementById('footerRight');
-            const logo = document.getElementById('brandLogo');
+            const logos = document.getElementById('brandLogos');
             const bTitle = document.getElementById('bannerTitle');
             const bSub = document.getElementById('bannerSubtitle');
             const bBadge = document.getElementById('bannerBadge');
@@ -805,14 +833,16 @@
             if (bSub) bSub.textContent = siteSettings.bannerSubtitle || '';
             if (fl) fl.textContent = siteSettings.footerLeft || '';
             if (fr) fr.textContent = siteSettings.footerRight || '';
-            if (logo) {
-                const url = (siteSettings.logoUrl || '').trim();
-                if (url) {
-                    logo.innerHTML = '<img src="' + url.replace(/"/g, '&quot;') + '" alt="logo" class="w-full h-full object-cover">';
-                } else {
-                    logo.innerHTML = '<i data-lucide="shield-plus" class="w-6 h-6"></i>';
-                    if (window.lucide) lucide.createIcons();
-                }
+            if (logos) {
+                const u1 = (siteSettings.logoUrl1 || '').trim();
+                const u2 = (siteSettings.logoUrl2 || '').trim();
+                const box = (url) => '<div class="w-10 h-10 rounded-xl bg-white border border-sky-100 flex items-center justify-center overflow-hidden shadow-sm"><img src="' + url.replace(/"/g, '&quot;') + '" alt="logo" class="w-full h-full object-contain"></div>';
+                let html = '';
+                if (u1) html += box(u1);
+                if (u2) html += box(u2);
+                if (!html) html = '<div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center text-white shadow-md shadow-sky-500/20 overflow-hidden"><i data-lucide="shield-plus" class="w-6 h-6"></i></div>';
+                logos.innerHTML = html;
+                if (window.lucide) lucide.createIcons();
             }
         }
 
@@ -830,22 +860,26 @@
         }
 
         function fillSettingsEditor() {
-            const map = { logoUrl: 'setLogoUrl', titlePrimary: 'setTitlePrimary', titleSecondary: 'setTitleSecondary', bannerTitle: 'setBannerTitle', bannerSubtitle: 'setBannerSubtitle', footerLeft: 'setFooterLeft', footerRight: 'setFooterRight' };
+            const map = { logoUrl1: 'setLogoUrl1', logoUrl2: 'setLogoUrl2', titlePrimary: 'setTitlePrimary', titleSecondary: 'setTitleSecondary', bannerTitle: 'setBannerTitle', bannerSubtitle: 'setBannerSubtitle', footerLeft: 'setFooterLeft', footerRight: 'setFooterRight' };
             Object.keys(map).forEach(k => { const el = document.getElementById(map[k]); if (el) el.value = siteSettings[k] || ''; });
-            previewLogo();
+            previewLogos();
         }
 
-        function previewLogo() {
-            const box = document.getElementById('setLogoPreview');
-            if (!box) return;
-            const url = (document.getElementById('setLogoUrl').value || '').trim();
-            if (url) box.innerHTML = '<img src="' + url.replace(/"/g, '&quot;') + '" alt="logo" class="w-full h-full object-cover">';
-            else { box.innerHTML = '<i data-lucide="image" class="w-5 h-5"></i>'; if (window.lucide) lucide.createIcons(); }
+        function previewLogos() {
+            [['setLogoUrl1','setLogoPreview1'], ['setLogoUrl2','setLogoPreview2']].forEach(([inpId, boxId]) => {
+                const box = document.getElementById(boxId);
+                const inp = document.getElementById(inpId);
+                if (!box || !inp) return;
+                const url = (inp.value || '').trim();
+                if (url) box.innerHTML = '<img src="' + url.replace(/"/g, '&quot;') + '" alt="logo" class="w-full h-full object-contain">';
+                else { box.innerHTML = '<i data-lucide="image" class="w-5 h-5"></i>'; if (window.lucide) lucide.createIcons(); }
+            });
         }
 
         async function saveSettings() {
             const payload = {
-                logoUrl: document.getElementById('setLogoUrl').value.trim(),
+                logoUrl1: document.getElementById('setLogoUrl1').value.trim(),
+                logoUrl2: document.getElementById('setLogoUrl2').value.trim(),
                 titlePrimary: document.getElementById('setTitlePrimary').value.trim(),
                 titleSecondary: document.getElementById('setTitleSecondary').value.trim(),
                 bannerTitle: document.getElementById('setBannerTitle').value.trim(),
@@ -946,7 +980,7 @@
             const department = valWithOther('department');
             const workGroup = '';   // (เอาช่องออกจากฟอร์ม แต่คงคอลัมน์ H ในชีตไว้ว่าง)
             const missionGroup = document.getElementById('missionGroup').value;
-            const position = document.getElementById('position').value.trim();
+            const position = valWithOther('position');
             const covidVaccineDoses = document.getElementById('covidVaccineDoses').value;
             const diseaseType = document.getElementById('diseaseType').value;
             const atkPositiveDate = document.getElementById('atkPositiveDate').value;
