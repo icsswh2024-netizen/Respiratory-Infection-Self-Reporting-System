@@ -365,7 +365,7 @@
 
                         <!-- อาการ (V) เลือกได้หลายข้อ -->
                         <div class="sm:col-span-2">
-                            <label class="block text-sm font-medium text-slate-700 mb-1.5">อาการ <span class="text-slate-400 text-xs">(เลือกได้มากกว่า 1 ข้อ)</span></label>
+                            <label id="symptomsLabel" class="block text-sm font-medium text-slate-700 mb-1.5">อาการ <span class="text-slate-400 text-xs">(เลือกได้มากกว่า 1 ข้อ)</span></label>
                             <div id="symptomsWrap" class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3">
                                 <!-- checkboxes เติมด้วย JS จากชีต Dropdowns -->
                             </div>
@@ -795,6 +795,65 @@
         };
         let dropdownData = JSON.parse(JSON.stringify(FALLBACK_DROPDOWNS));
 
+        // ===== Field rules: บังคับกรอก/ไม่บังคับ (กำหนดได้จากชีต FieldRules) =====
+        const FIELD_LABELS_FORM = {
+            prefix: 'คำนำหน้า', fullName: 'ชื่อ-นามสกุล', age: 'อายุ', department: 'หน่วยงาน',
+            missionGroup: 'กลุ่มภารกิจ', position: 'ตำแหน่ง', diseaseType: 'โรคติดเชื้อที่มีอาการ',
+            covidVaccineDoses: 'จำนวนวัคซีนโควิด-19', atkPositiveDate: 'วันที่ ATK positive',
+            exposureFrom: 'สัมผัสเชื้อจาก', contactPatient: 'ชื่อผู้ป่วยที่สัมผัส/HN', pcrDate: 'วันที่ PCR Detected',
+            testPlace: 'สถานที่ตรวจ', symptoms: 'อาการ', treatmentPlace: 'สถานที่รักษา', medication: 'ยาที่ได้รับ',
+            infectionEpisode: 'ครั้งที่ติดเชื้อ', doctorLeave: 'ความเห็นแพทย์หยุดงาน'
+        };
+        const DEFAULT_REQUIRED = {
+            prefix: true, fullName: true, age: true, department: true, missionGroup: true, position: true,
+            diseaseType: true, covidVaccineDoses: true, atkPositiveDate: true, exposureFrom: true,
+            contactPatient: false, pcrDate: false, testPlace: false, symptoms: false,
+            treatmentPlace: false, medication: false, infectionEpisode: true, doctorLeave: true
+        };
+        // ช่องที่ไม่ตั้ง native required (date picker / checkbox) — ใช้การตรวจสอบเองตอนส่ง
+        const NO_NATIVE_REQUIRED = ['atkPositiveDate', 'pcrDate', 'symptoms'];
+        let fieldRequired = Object.assign({}, DEFAULT_REQUIRED);
+
+        async function loadFieldRules() {
+            try {
+                const data = await apiPost({ action: 'getFieldRules' });
+                if (data && data.ok && data.rules) {
+                    Object.keys(DEFAULT_REQUIRED).forEach(f => {
+                        if (typeof data.rules[f] === 'boolean') fieldRequired[f] = data.rules[f];
+                    });
+                }
+            } catch (e) { console.warn('ใช้ค่าบังคับกรอกเริ่มต้น (โหลด FieldRules ไม่ได้)'); }
+            applyFieldRules();
+        }
+        function applyFieldRules() {
+            Object.keys(FIELD_LABELS_FORM).forEach(f => {
+                const req = !!fieldRequired[f];
+                const el = document.getElementById(f);
+                if (el && NO_NATIVE_REQUIRED.indexOf(f) === -1) el.required = req;
+                const label = (f === 'symptoms')
+                    ? document.getElementById('symptomsLabel')
+                    : document.querySelector('label[for="' + f + '"]');
+                if (!label) return;
+                let star = label.querySelector('.req-star');
+                if (!star) {
+                    // ใช้ ✱ ที่ฝังไว้เดิมถ้ามี มิฉะนั้นสร้างใหม่
+                    star = label.querySelector('span.text-rose-500');
+                    if (star) star.classList.add('req-star');
+                }
+                if (req) {
+                    if (!star) {
+                        star = document.createElement('span');
+                        star.className = 'req-star text-rose-500';
+                        star.textContent = ' *';
+                        label.appendChild(star);
+                    }
+                    star.classList.remove('hidden');
+                } else if (star) {
+                    star.classList.add('hidden');
+                }
+            });
+        }
+
         // ===== Backend API (ทุกคำสั่งผ่าน POST + action) =====
         async function apiPost(payload) {
             if (!APPS_SCRIPT_URL) return { ok: true, offline: true };
@@ -1090,7 +1149,7 @@
             updateDashboardCounters();
             lucide.createIcons();
             // เผยหน้าจริงหลังโหลดค่าจากชีตเสร็จ (โลโก้/ชื่อหัว/ดรอปดาวน์) — มี timeout กันค้าง
-            Promise.allSettled([loadSettings(), loadDropdowns()]).then(hideSplash);
+            Promise.allSettled([loadSettings(), loadDropdowns(), loadFieldRules()]).then(hideSplash);
             setTimeout(hideSplash, 5000);
         });
 
@@ -1180,22 +1239,24 @@
             const doctorLeave = valDoctorLeave();
             const consent = document.getElementById('consentCheck').checked;
 
-            // Validation
-            if (!prefix || !fullName || !age || !department || !missionGroup || !position) {
+            // Validation — บังคับกรอกตามที่กำหนดในชีต FieldRules
+            const fieldValues = {
+                prefix, fullName, age, department, missionGroup, position, diseaseType,
+                covidVaccineDoses, atkPositiveDate, exposureFrom, contactPatient, pcrDate,
+                testPlace, symptoms, treatmentPlace, medication, infectionEpisode,
+                doctorLeave: doctorLeaveSel
+            };
+            const missing = [];
+            Object.keys(FIELD_LABELS_FORM).forEach(f => {
+                if (fieldRequired[f] && !String(fieldValues[f] == null ? '' : fieldValues[f]).trim()) {
+                    missing.push(FIELD_LABELS_FORM[f]);
+                }
+            });
+            if (missing.length) {
                 showModal({
                     type: 'error',
-                    title: 'กรุณากรอกข้อมูลทั่วไปให้ครบถ้วน',
-                    message: 'โปรดตรวจสอบช่องที่มีเครื่องหมาย <span class="text-rose-500 font-bold">*</span> ในส่วนที่ 1 (ข้อมูลทั่วไปของบุคลากร)',
-                    actions: [{ label: 'ตกลง', primary: true }]
-                });
-                return;
-            }
-
-            if (!diseaseType || !covidVaccineDoses || !atkPositiveDate || !exposureFrom || !infectionEpisode || !doctorLeaveSel) {
-                showModal({
-                    type: 'error',
-                    title: 'กรุณาระบุข้อมูลการสัมผัสเชื้อ',
-                    message: 'โปรดเลือกโรคติดเชื้อที่มีอาการ, จำนวนวัคซีนโควิด-19, วันที่ ATK positive, แหล่งที่สัมผัสเชื้อ, ครั้งที่ติดเชื้อ และความเห็นแพทย์หยุดงาน ในส่วนที่ 2',
+                    title: 'กรุณากรอกข้อมูลให้ครบถ้วน',
+                    message: 'โปรดกรอก/เลือกช่องที่จำเป็น (<span class="text-rose-500 font-bold">*</span>):<br><span class="text-sm text-slate-600">' + missing.join(', ') + '</span>',
                     actions: [{ label: 'ตกลง', primary: true }]
                 });
                 return;

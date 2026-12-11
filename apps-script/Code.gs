@@ -23,6 +23,24 @@ const DATA_SHEET    = 'แบบตอบกลับ';
 const LOGIN_SHEET   = 'Login';
 const DROPDOWN_SHEET = 'Dropdowns';
 const SETTINGS_SHEET = 'Settings';
+const RULES_SHEET = 'FieldRules';
+
+// ช่องที่กำหนด "บังคับกรอก/ไม่บังคับ" ได้ + ชื่อแสดงผล + ค่าเริ่มต้น (true = บังคับ)
+const RULE_FIELDS = ['prefix','fullName','age','department','missionGroup','position','diseaseType','covidVaccineDoses','atkPositiveDate','exposureFrom','contactPatient','pcrDate','testPlace','symptoms','treatmentPlace','medication','infectionEpisode','doctorLeave'];
+const RULE_LABELS = {
+  prefix: 'คำนำหน้า', fullName: 'ชื่อ-นามสกุล', age: 'อายุ', department: 'หน่วยงาน',
+  missionGroup: 'กลุ่มภารกิจ', position: 'ตำแหน่ง', diseaseType: 'โรคติดเชื้อที่มีอาการ',
+  covidVaccineDoses: 'จำนวนวัคซีนโควิด-19', atkPositiveDate: 'วันที่ ATK positive',
+  exposureFrom: 'สัมผัสเชื้อจาก', contactPatient: 'ชื่อผู้ป่วยที่สัมผัส/HN', pcrDate: 'วันที่ PCR Detected',
+  testPlace: 'สถานที่ตรวจ', symptoms: 'อาการ', treatmentPlace: 'สถานที่รักษา', medication: 'ยาที่ได้รับ',
+  infectionEpisode: 'ครั้งที่ติดเชื้อ', doctorLeave: 'ความเห็นแพทย์หยุดงาน'
+};
+const DEFAULT_REQUIRED = {
+  prefix: true, fullName: true, age: true, department: true, missionGroup: true, position: true,
+  diseaseType: true, covidVaccineDoses: true, atkPositiveDate: true, exposureFrom: true,
+  contactPatient: false, pcrDate: false, testPlace: false, symptoms: false,
+  treatmentPlace: false, medication: false, infectionEpisode: true, doctorLeave: true
+};
 
 // ค่าตั้งต้นของการตั้งค่าเว็บไซต์ (โลโก้ / ชื่อหัวมุมซ้ายบน / ฟุตเตอร์)
 const SETTINGS_KEYS = ['logoUrl1','logoUrl2','titlePrimary','titleSecondary','bannerTitle','bannerSubtitle','footerLeft','footerRight'];
@@ -197,6 +215,50 @@ function saveSettings_(obj) {
   sh.getRange(1, 1, 1, 2).setFontWeight('bold');
 }
 
+/* ---------- Field rules (บังคับกรอก/ไม่บังคับ แต่ละช่อง) ---------- */
+// คอลัมน์: field | ชื่อช่อง | บังคับกรอก (ใส่ "ใช่" = บังคับ, "ไม่ใช่" = ไม่บังคับ)
+function isTrueFlag_(v) {
+  const s = String(v == null ? '' : v).trim().toLowerCase();
+  return s === 'ใช่' || s === 'บังคับ' || s === 'true' || s === 'yes' || s === 'y' || s === '1' || s === '✔' || s === '✓';
+}
+function rulesSheet_() {
+  const sh = sheetOrCreate_(RULES_SHEET, ['field', 'ชื่อช่อง', 'บังคับกรอก (ใช่/ไม่ใช่)']);
+  if (sh.getLastRow() < 2) {
+    const rows = RULE_FIELDS.map(function (f) {
+      return [f, RULE_LABELS[f] || f, DEFAULT_REQUIRED[f] ? 'ใช่' : 'ไม่ใช่'];
+    });
+    sh.getRange(2, 1, rows.length, 3).setValues(rows);
+  }
+  return sh;
+}
+function readFieldRules_() {
+  const sh = rulesSheet_();
+  const v = sh.getDataRange().getValues();
+  v.shift();
+  const map = {};
+  RULE_FIELDS.forEach(function (f) { map[f] = !!DEFAULT_REQUIRED[f]; });
+  v.forEach(function (r) {
+    const f = String(r[0]).trim();
+    if (f && RULE_FIELDS.indexOf(f) !== -1) map[f] = isTrueFlag_(r[2]);
+  });
+  return map;
+}
+function saveFieldRules_(obj) {
+  obj = obj || {};
+  const sh = rulesSheet_();
+  const current = readFieldRules_();
+  RULE_FIELDS.forEach(function (f) {
+    if (Object.prototype.hasOwnProperty.call(obj, f)) current[f] = !!obj[f];
+  });
+  const header = ['field', 'ชื่อช่อง', 'บังคับกรอก (ใช่/ไม่ใช่)'];
+  const next = [header].concat(RULE_FIELDS.map(function (f) {
+    return [f, RULE_LABELS[f] || f, current[f] ? 'ใช่' : 'ไม่ใช่'];
+  }));
+  sh.clearContents();
+  sh.getRange(1, 1, next.length, 3).setValues(next);
+  sh.getRange(1, 1, 1, 3).setFontWeight('bold');
+}
+
 /* ---------- Reports ---------- */
 function appendReport_(body) {
   const sh = sheetOrCreate_(DATA_SHEET);
@@ -258,6 +320,7 @@ function doPost(e) {
     if (action === 'submit') { appendReport_(body); return json_({ ok: true }); }
     if (action === 'getDropdowns') { return json_({ ok: true, dropdowns: readDropdowns_() }); }
     if (action === 'getSettings') { return json_({ ok: true, settings: readSettings_() }); }
+    if (action === 'getFieldRules') { return json_({ ok: true, rules: readFieldRules_() }); }
     if (action === 'login') { return json_({ ok: checkAuth_(body) }); }
 
     // ---- ต้องเป็นแอดมิน ----
@@ -266,6 +329,7 @@ function doPost(e) {
     if (action === 'getReports') return json_({ ok: true, reports: readReports_() });
     if (action === 'saveDropdown') { saveDropdown_(body.field, body.values); return json_({ ok: true }); }
     if (action === 'saveSettings') { saveSettings_(body.settings); return json_({ ok: true, settings: readSettings_() }); }
+    if (action === 'saveFieldRules') { saveFieldRules_(body.rules); return json_({ ok: true, rules: readFieldRules_() }); }
     if (action === 'getLogins') return json_({ ok: true, users: readLogins_().map(function (u) { return u.username; }) });
     if (action === 'upsertLogin') {
       const sh = loginSheet_();
