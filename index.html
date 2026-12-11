@@ -1226,7 +1226,8 @@
                 message: `ระบบได้รับข้อมูลของ <strong>${fullName}</strong> เรียบร้อยแล้ว<br><span class="text-xs text-slate-500 mt-1 block">หน่วยงาน: ${department} | ${infectionEpisode} | ATK: ${toDMY(atkPositiveDate)}</span>`,
                 actions: [
                     { label: 'ตกลง', primary: true, onClick: () => resetForm(true) },
-                    { label: 'ยกเลิก', primary: false }
+                    { label: 'ยกเลิก', primary: false },
+                    { label: 'แก้ไข', primary: false }
                 ]
             });
         });
