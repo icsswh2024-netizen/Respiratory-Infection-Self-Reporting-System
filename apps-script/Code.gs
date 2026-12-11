@@ -42,13 +42,15 @@ const FIELD_ORDER = [
   'month', 'year', 'fullName', 'age', 'unit', 'department', 'workGroup',
   'missionGroup', 'position', 'covidVaccineDoses', 'atkPositiveDate', 'exposureFrom',
   'contactPatient', 'pcrDate', 'treatmentPlace', 'medication', 'infectionEpisode',
-  'diseaseType'  // คอลัมน์ S (ต่อท้าย เพื่อไม่กระทบคอลัมน์เดิม A–R)
+  'diseaseType',  // คอลัมน์ S (ต่อท้าย เพื่อไม่กระทบคอลัมน์เดิม A–R)
+  'doctorLeave'   // คอลัมน์ T (ความเห็นแพทย์หยุดงาน เช่น "ไม่หยุด" หรือ "หยุด 5 วัน")
 ];
 
 // ลำดับฟิลด์ดรอปดาวน์ + ค่าเริ่มต้น (ใช้ seed ครั้งแรกถ้าชีตว่าง)
-const DROPDOWN_FIELDS = ['diseaseType','department','missionGroup','covidVaccineDoses','exposureFrom','treatmentPlace','medication','infectionEpisode'];
+const DROPDOWN_FIELDS = ['diseaseType','department','missionGroup','covidVaccineDoses','exposureFrom','treatmentPlace','medication','infectionEpisode','doctorLeave'];
 const DEFAULT_DROPDOWNS = {
   diseaseType: ['COVID-19','Influenza A/B (ไข้หวัดใหญ่)','Common Cold (ไข้หวัดทั่วไป)','RSV','มือเท้าปาก'],
+  doctorLeave: ['ไม่หยุด','หยุด'],
   department: ['กลุ่มการพยาบาล','ER','ICU','Stroke unit','OPD1','OPD2','อญ','อช','ศช','ศญ','ไตเทียม','สูติกรรม','วิสัญญี','เคมีบำบัด','ห้องส่องกระเพาะ','CSSD','ศูนย์เปล','พิเศษ6/1-2','พิเศษ6/3-4','ทันตกรรม','พยาธิวิทยาคลินิก','งานรังสีวิทยา','เภสัชกรรม','เวชกรรมฟื้นฟู','อาชีวอนามัย','สำนักงานแพทย์','จิตเวชและยาเสพติด','วสค','สังคมสงเคราะห์','โภชนศาสตร์','งานประกันสุขภาพ','งานวิชาการ','ICT','อำนวยการ','งานบริหาร','การเงิน','งานบัญชี','งานทรัพยากรบุคคล','งานแผนนโยบาย','ศูนย์จำหน่าย','ศูนย์สะอาด','งานซักฟอก','งานสนาม','อื่นๆ'],
   missionGroup: ['กลุ่มภารกิจด้านการพยาบาล','กลุ่มภารกิจทุติยภูมิ และตติยภูมิ','กลุ่มภารกิจอำนวยการ','กลุ่มภารกิจพัฒนาระบบบริการฯ','กลุ่มภารกิจบริการปฐมภูมิ'],
   covidVaccineDoses: ['ยังไม่ได้รับ','1 เข็ม','2 เข็ม','3 เข็ม','4 เข็ม','5 เข็ม','6 เข็ม','7 เข็ม','มากกว่า 7 เข็ม'],
@@ -188,9 +190,12 @@ function saveSettings_(obj) {
 /* ---------- Reports ---------- */
 function appendReport_(body) {
   const sh = sheetOrCreate_(DATA_SHEET);
-  // ใส่หัวคอลัมน์ S ("โรคติดเชื้อที่มีอาการ") ให้อัตโนมัติถ้ายังว่าง (คอลัมน์เดิม A–R ไม่ถูกแตะ)
+  // ใส่หัวคอลัมน์ต่อท้ายให้อัตโนมัติถ้ายังว่าง (คอลัมน์เดิม A–R ไม่ถูกแตะ)
   if (sh.getLastRow() >= 1 && String(sh.getRange(1, 19).getValue()).trim() === '') {
-    sh.getRange(1, 19).setValue('โรคติดเชื้อที่มีอาการ').setFontWeight('bold');
+    sh.getRange(1, 19).setValue('โรคติดเชื้อที่มีอาการ').setFontWeight('bold'); // S
+  }
+  if (sh.getLastRow() >= 1 && String(sh.getRange(1, 20).getValue()).trim() === '') {
+    sh.getRange(1, 20).setValue('ความเห็นแพทย์หยุดงาน').setFontWeight('bold'); // T
   }
   const now = new Date();
   body.month = THAI_MONTHS[now.getMonth()];
@@ -212,7 +217,7 @@ function readReports_() {
         covidVaccineDoses: row[10] || '', atkPositiveDate: fmtDate_(row[11]), exposureFrom: row[12] || '',
         contactPatient: row[13] || '', pcrDate: fmtDate_(row[14]), treatmentPlace: row[15] || '',
         medication: row[16] || '', infectionEpisode: row[17] || '',
-        diseaseType: row[18] || ''
+        diseaseType: row[18] || '', doctorLeave: row[19] || ''
       };
     })
     .reverse();

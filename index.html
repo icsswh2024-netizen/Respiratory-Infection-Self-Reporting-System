@@ -297,6 +297,22 @@
                                 <option value="ครั้งที่ 4">ครั้งที่ 4</option>
                             </select>
                         </div>
+
+                        <!-- ความเห็นแพทย์หยุดงาน (T) -->
+                        <div class="sm:col-span-2">
+                            <label for="doctorLeave" class="block text-sm font-medium text-slate-700 mb-1.5">ความเห็นแพทย์หยุดงาน <span class="text-rose-500">*</span></label>
+                            <select id="doctorLeave" name="doctorLeave" required onchange="toggleLeaveDays()"
+                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
+                                <option value="">-- เลือกความเห็นแพทย์ --</option>
+                                <option value="ไม่หยุด">ไม่หยุด</option>
+                                <option value="หยุด">หยุด (ระบุจำนวนวัน)</option>
+                            </select>
+                            <div id="leaveDaysWrap" class="mt-2 hidden">
+                                <label for="leaveDays" class="block text-xs font-medium text-slate-600 mb-1">จำนวนวันที่หยุด (วัน) <span class="text-rose-500">*</span></label>
+                                <input type="number" id="leaveDays" min="1" max="365" placeholder="เช่น 5"
+                                    class="w-full sm:w-48 rounded-xl border border-sky-200 bg-sky-50/40 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
+                            </div>
+                        </div>
                     </div>
                 </section>
 
@@ -598,7 +614,7 @@
                 position: 'พยาบาลวิชาชีพ', covidVaccineDoses: '2 เข็ม', atkPositiveDate: '1/5/2568',
                 exposureFrom: 'เพื่อนร่วมงาน', contactPatient: '', pcrDate: '',
                 treatmentPlace: 'HI', medication: 'Molnupiravir', infectionEpisode: 'ครั้งที่ 1',
-                diseaseType: 'COVID-19'
+                diseaseType: 'COVID-19', doctorLeave: 'หยุด 5 วัน'
             },
             {
                 timestamp: '28/4/2025, 10:20:46', month: 'เมษายน', year: '2568',
@@ -607,17 +623,18 @@
                 position: 'เภสัชกร', covidVaccineDoses: '4 เข็ม', atkPositiveDate: '16/4/2568',
                 exposureFrom: 'ชุมชน', contactPatient: '', pcrDate: '',
                 treatmentPlace: '', medication: 'Favipiravir', infectionEpisode: 'ครั้งที่ 2',
-                diseaseType: 'Influenza A/B (ไข้หวัดใหญ่)'
+                diseaseType: 'Influenza A/B (ไข้หวัดใหญ่)', doctorLeave: 'ไม่หยุด'
             }
         ];
 
         // Standard department (หน่วยงานมาตรฐาน) options — from the existing Google Form
         // ===== Dropdown config =====
-        const DROPDOWN_FIELDS = ['diseaseType','department','missionGroup','covidVaccineDoses','exposureFrom','treatmentPlace','medication','infectionEpisode'];
+        const DROPDOWN_FIELDS = ['diseaseType','department','missionGroup','covidVaccineDoses','exposureFrom','treatmentPlace','medication','infectionEpisode','doctorLeave'];
         const DROPDOWN_LABELS = {
             diseaseType: 'โรคติดเชื้อที่มีอาการ',
             department: 'หน่วยงาน', missionGroup: 'กลุ่มภารกิจ', covidVaccineDoses: 'จำนวนวัคซีนโควิด-19',
-            exposureFrom: 'สัมผัสเชื้อจาก', treatmentPlace: 'สถานที่รักษา', medication: 'ยาที่ได้รับ', infectionEpisode: 'ครั้งที่ติดเชื้อ'
+            exposureFrom: 'สัมผัสเชื้อจาก', treatmentPlace: 'สถานที่รักษา', medication: 'ยาที่ได้รับ', infectionEpisode: 'ครั้งที่ติดเชื้อ',
+            doctorLeave: 'ความเห็นแพทย์หยุดงาน'
         };
         const OTHER_FIELDS = ['department','exposureFrom','treatmentPlace','medication']; // ช่องที่มี "อื่นๆ" + ระบุเอง
         const FALLBACK_DROPDOWNS = {
@@ -628,7 +645,8 @@
             exposureFrom: ['ชุมชน','ครอบครัว','เพื่อนร่วมงาน','ผู้ป่วย','ไม่ทราบ','ไม่แน่ใจ','อื่นๆ'],
             treatmentPlace: ['HI','OPSI','อื่นๆ'],
             medication: ['Molnupiravir','Favipiravir','ไม่ได้รับยา','อื่นๆ'],
-            infectionEpisode: ['ครั้งที่ 1','ครั้งที่ 2','ครั้งที่ 3','ครั้งที่ 4']
+            infectionEpisode: ['ครั้งที่ 1','ครั้งที่ 2','ครั้งที่ 3','ครั้งที่ 4'],
+            doctorLeave: ['ไม่หยุด','หยุด']
         };
         let dropdownData = JSON.parse(JSON.stringify(FALLBACK_DROPDOWNS));
 
@@ -666,6 +684,7 @@
                 });
             });
             setupOtherInputs();
+            toggleLeaveDays();
         }
         // "อื่นๆ" → แสดงช่องระบุเอง
         function setupOtherInputs() {
@@ -697,6 +716,26 @@
                 const other = document.getElementById(field + 'Other');
                 const t = other ? other.value.trim() : '';
                 return t || 'อื่นๆ';
+            }
+            return sel.value;
+        }
+
+        // "หยุด" → แสดงช่องกรอกจำนวนวัน
+        function toggleLeaveDays() {
+            const sel = document.getElementById('doctorLeave');
+            const wrap = document.getElementById('leaveDaysWrap');
+            if (!sel || !wrap) return;
+            if (sel.value === 'หยุด') { wrap.classList.remove('hidden'); }
+            else { wrap.classList.add('hidden'); const d = document.getElementById('leaveDays'); if (d) d.value = ''; }
+        }
+        // คืนค่าความเห็นแพทย์: ถ้าเลือก "หยุด" และกรอกจำนวนวัน → "หยุด N วัน"
+        function valDoctorLeave() {
+            const sel = document.getElementById('doctorLeave');
+            if (!sel) return '';
+            if (sel.value === 'หยุด') {
+                const d = document.getElementById('leaveDays');
+                const n = d ? String(d.value).trim() : '';
+                return n ? ('หยุด ' + n + ' วัน') : 'หยุด';
             }
             return sel.value;
         }
@@ -880,6 +919,8 @@
             const treatmentPlace = valWithOther('treatmentPlace');
             const medication = valWithOther('medication');
             const infectionEpisode = document.getElementById('infectionEpisode').value;
+            const doctorLeaveSel = document.getElementById('doctorLeave').value;
+            const doctorLeave = valDoctorLeave();
             const consent = document.getElementById('consentCheck').checked;
 
             // Validation
@@ -893,11 +934,21 @@
                 return;
             }
 
-            if (!diseaseType || !covidVaccineDoses || !atkPositiveDate || !exposureFrom || !infectionEpisode) {
+            if (!diseaseType || !covidVaccineDoses || !atkPositiveDate || !exposureFrom || !infectionEpisode || !doctorLeaveSel) {
                 showModal({
                     type: 'error',
                     title: 'กรุณาระบุข้อมูลการสัมผัสเชื้อ',
-                    message: 'โปรดเลือกโรคติดเชื้อที่มีอาการ, จำนวนวัคซีนโควิด-19, วันที่ ATK positive, แหล่งที่สัมผัสเชื้อ และครั้งที่ติดเชื้อ ในส่วนที่ 2',
+                    message: 'โปรดเลือกโรคติดเชื้อที่มีอาการ, จำนวนวัคซีนโควิด-19, วันที่ ATK positive, แหล่งที่สัมผัสเชื้อ, ครั้งที่ติดเชื้อ และความเห็นแพทย์หยุดงาน ในส่วนที่ 2',
+                    actions: [{ label: 'ตกลง', primary: true }]
+                });
+                return;
+            }
+
+            if (doctorLeaveSel === 'หยุด' && !document.getElementById('leaveDays').value.trim()) {
+                showModal({
+                    type: 'error',
+                    title: 'กรุณาระบุจำนวนวันที่หยุด',
+                    message: 'ท่านเลือก "หยุด" กรุณากรอกจำนวนวันที่แพทย์ให้หยุดงาน',
                     actions: [{ label: 'ตกลง', primary: true }]
                 });
                 return;
@@ -934,7 +985,7 @@
                 exposureFrom, contactPatient,
                 pcrDate: toDMY(pcrDate),
                 treatmentPlace, medication, infectionEpisode,
-                diseaseType
+                diseaseType, doctorLeave
             };
 
             reports.unshift(newReport);
@@ -977,6 +1028,7 @@
             const doReset = () => {
                 document.getElementById('selfReportForm').reset();
                 OTHER_FIELDS.forEach(f => { const o = document.getElementById(f + 'Other'); if (o) { o.value = ''; o.classList.add('hidden'); } });
+                toggleLeaveDays();
                 setDatePickerValue('atkPositiveDate', new Date().toISOString().split('T')[0]);
                 setDatePickerValue('pcrDate', '');
             };
@@ -1318,6 +1370,7 @@
                             <div><span class="font-semibold text-slate-700">วัคซีนโควิด:</span> ${dash(r.covidVaccineDoses)}</div>
                             <div><span class="font-semibold text-slate-700">สถานที่รักษา:</span> ${dash(r.treatmentPlace)}</div>
                             <div><span class="font-semibold text-slate-700">ยาที่ได้รับ:</span> ${dash(r.medication)}</div>
+                            <div><span class="font-semibold text-slate-700">ความเห็นแพทย์หยุดงาน:</span> ${dash(r.doctorLeave)}</div>
                         </div>
                     </div>
                 `;
@@ -1327,11 +1380,11 @@
 
         // Export CSV for IC unit reporting
         function exportCSV() {
-            const headers = ['ประทับเวลา', 'เดือน', 'ปี', 'ชื่อ-นามสกุล', 'อายุ', 'หน่วยงาน', 'หน่วยงาน (มาตรฐาน)', 'กลุ่มงาน', 'กลุ่มภารกิจ', 'ตำแหน่ง', 'จำนวนวัคซีนโควิด-19 ที่ได้รับ', 'วันที่ ATK positive', 'สัมผัสเชื้อจาก', 'ชื่อผู้ป่วยที่สัมผัส/HN', 'วันที่ PCR Detected', 'สถานที่รักษา', 'ยาที่ได้รับ', 'ครั้งที่ติดเชื้อ', 'โรคติดเชื้อที่มีอาการ'];
+            const headers = ['ประทับเวลา', 'เดือน', 'ปี', 'ชื่อ-นามสกุล', 'อายุ', 'หน่วยงาน', 'หน่วยงาน (มาตรฐาน)', 'กลุ่มงาน', 'กลุ่มภารกิจ', 'ตำแหน่ง', 'จำนวนวัคซีนโควิด-19 ที่ได้รับ', 'วันที่ ATK positive', 'สัมผัสเชื้อจาก', 'ชื่อผู้ป่วยที่สัมผัส/HN', 'วันที่ PCR Detected', 'สถานที่รักษา', 'ยาที่ได้รับ', 'ครั้งที่ติดเชื้อ', 'โรคติดเชื้อที่มีอาการ', 'ความเห็นแพทย์หยุดงาน'];
             const rows = reports.map(r => [
                 r.timestamp, r.month, r.year, r.fullName, r.age, r.unit, r.department, r.workGroup,
                 r.missionGroup, r.position, r.covidVaccineDoses, r.atkPositiveDate, r.exposureFrom,
-                r.contactPatient, r.pcrDate, r.treatmentPlace, r.medication, r.infectionEpisode, r.diseaseType
+                r.contactPatient, r.pcrDate, r.treatmentPlace, r.medication, r.infectionEpisode, r.diseaseType, r.doctorLeave
             ].map(val => `"${String(val == null ? '' : val).replace(/"/g, '""')}"`).join(','));
 
             const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
