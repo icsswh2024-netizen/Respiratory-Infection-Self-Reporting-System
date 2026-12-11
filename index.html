@@ -159,7 +159,7 @@
 
                         <!-- หน่วยงานมาตรฐาน (G) -->
                         <div>
-                            <label for="department" class="block text-sm font-medium text-slate-700 mb-1.5">หน่วยงาน (มาตรฐาน) <span class="text-rose-500">*</span></label>
+                            <label for="department" class="block text-sm font-medium text-slate-700 mb-1.5">หน่วยงาน <span class="text-rose-500">*</span></label>
                             <select id="department" name="department" required
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
                                 <option value="">-- เลือกหน่วยงาน --</option>
@@ -180,32 +180,15 @@
                             </select>
                         </div>
 
-                        <!-- จำนวนวัคซีนโควิด-19 (K) -->
-                        <div class="sm:col-span-2">
-                            <label for="covidVaccineDoses" class="block text-sm font-medium text-slate-700 mb-1.5">จำนวนวัคซีนโควิด-19 ที่ได้รับ <span class="text-rose-500">*</span></label>
-                            <select id="covidVaccineDoses" name="covidVaccineDoses" required
-                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
-                                <option value="">-- เลือกจำนวนเข็ม --</option>
-                                <option value="ยังไม่ได้รับ">ยังไม่ได้รับ</option>
-                                <option value="1 เข็ม">1 เข็ม</option>
-                                <option value="2 เข็ม">2 เข็ม</option>
-                                <option value="3 เข็ม">3 เข็ม</option>
-                                <option value="4 เข็ม">4 เข็ม</option>
-                                <option value="5 เข็ม">5 เข็ม</option>
-                                <option value="6 เข็ม">6 เข็ม</option>
-                                <option value="7 เข็ม">7 เข็ม</option>
-                                <option value="มากกว่า 7 เข็ม">มากกว่า 7 เข็ม</option>
-                            </select>
-                        </div>
                     </div>
                 </section>
 
-                <!-- SECTION 2: ข้อมูลการติดเชื้อโควิด-19 -->
+                <!-- SECTION 2: ข้อมูลการสัมผัสเชื้อ -->
                 <section class="bg-white rounded-3xl p-6 sm:p-8 border border-sky-100 card-shadow">
                     <div class="flex items-center gap-3 pb-4 mb-6 border-b border-slate-100">
                         <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center font-bold text-sm">2</div>
                         <div>
-                            <h3 class="text-lg font-bold text-slate-800">ข้อมูลการติดเชื้อโควิด-19</h3>
+                            <h3 class="text-lg font-bold text-slate-800">ข้อมูลการสัมผัสเชื้อ</h3>
                             <p class="text-xs text-slate-500">รายละเอียดวันที่ตรวจพบเชื้อ การสัมผัส และการรักษา</p>
                         </div>
                     </div>
@@ -222,6 +205,24 @@
                                 <option value="Common Cold (ไข้หวัดทั่วไป)">Common Cold (ไข้หวัดทั่วไป)</option>
                                 <option value="RSV">RSV</option>
                                 <option value="มือเท้าปาก">มือเท้าปาก</option>
+                            </select>
+                        </div>
+
+                        <!-- จำนวนวัคซีนโควิด-19 (K) -->
+                        <div class="sm:col-span-2">
+                            <label for="covidVaccineDoses" class="block text-sm font-medium text-slate-700 mb-1.5">จำนวนวัคซีนโควิด-19 ที่ได้รับ <span class="text-rose-500">*</span></label>
+                            <select id="covidVaccineDoses" name="covidVaccineDoses" required
+                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
+                                <option value="">-- เลือกจำนวนเข็ม --</option>
+                                <option value="ยังไม่ได้รับ">ยังไม่ได้รับ</option>
+                                <option value="1 เข็ม">1 เข็ม</option>
+                                <option value="2 เข็ม">2 เข็ม</option>
+                                <option value="3 เข็ม">3 เข็ม</option>
+                                <option value="4 เข็ม">4 เข็ม</option>
+                                <option value="5 เข็ม">5 เข็ม</option>
+                                <option value="6 เข็ม">6 เข็ม</option>
+                                <option value="7 เข็ม">7 เข็ม</option>
+                                <option value="มากกว่า 7 เข็ม">มากกว่า 7 เข็ม</option>
                             </select>
                         </div>
 
@@ -554,7 +555,7 @@
         const DROPDOWN_FIELDS = ['diseaseType','department','missionGroup','covidVaccineDoses','exposureFrom','treatmentPlace','medication','infectionEpisode'];
         const DROPDOWN_LABELS = {
             diseaseType: 'โรคติดเชื้อที่มีอาการ',
-            department: 'หน่วยงาน (มาตรฐาน)', missionGroup: 'กลุ่มภารกิจ', covidVaccineDoses: 'จำนวนวัคซีนโควิด-19',
+            department: 'หน่วยงาน', missionGroup: 'กลุ่มภารกิจ', covidVaccineDoses: 'จำนวนวัคซีนโควิด-19',
             exposureFrom: 'สัมผัสเชื้อจาก', treatmentPlace: 'สถานที่รักษา', medication: 'ยาที่ได้รับ', infectionEpisode: 'ครั้งที่ติดเชื้อ'
         };
         const OTHER_FIELDS = ['department','exposureFrom','treatmentPlace','medication']; // ช่องที่มี "อื่นๆ" + ระบุเอง
@@ -742,7 +743,7 @@
             const consent = document.getElementById('consentCheck').checked;
 
             // Validation
-            if (!fullName || !age || !department || !missionGroup || !position || !covidVaccineDoses) {
+            if (!fullName || !age || !department || !missionGroup || !position) {
                 showModal({
                     type: 'error',
                     title: 'กรุณากรอกข้อมูลทั่วไปให้ครบถ้วน',
@@ -752,11 +753,11 @@
                 return;
             }
 
-            if (!diseaseType || !atkPositiveDate || !exposureFrom || !infectionEpisode) {
+            if (!diseaseType || !covidVaccineDoses || !atkPositiveDate || !exposureFrom || !infectionEpisode) {
                 showModal({
                     type: 'error',
-                    title: 'กรุณาระบุข้อมูลการติดเชื้อ',
-                    message: 'โปรดเลือกโรคติดเชื้อที่มีอาการ, วันที่ ATK positive, แหล่งที่สัมผัสเชื้อ และครั้งที่ติดเชื้อ ในส่วนที่ 2',
+                    title: 'กรุณาระบุข้อมูลการสัมผัสเชื้อ',
+                    message: 'โปรดเลือกโรคติดเชื้อที่มีอาการ, จำนวนวัคซีนโควิด-19, วันที่ ATK positive, แหล่งที่สัมผัสเชื้อ และครั้งที่ติดเชื้อ ในส่วนที่ 2',
                     actions: [{ label: 'ตกลง', primary: true }]
                 });
                 return;
