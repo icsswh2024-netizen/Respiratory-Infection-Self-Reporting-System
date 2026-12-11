@@ -25,11 +25,13 @@ const DROPDOWN_SHEET = 'Dropdowns';
 const SETTINGS_SHEET = 'Settings';
 
 // ค่าตั้งต้นของการตั้งค่าเว็บไซต์ (โลโก้ / ชื่อหัวมุมซ้ายบน / ฟุตเตอร์)
-const SETTINGS_KEYS = ['logoUrl','titlePrimary','titleSecondary','footerLeft','footerRight'];
+const SETTINGS_KEYS = ['logoUrl','titlePrimary','titleSecondary','bannerTitle','bannerSubtitle','footerLeft','footerRight'];
 const DEFAULT_SETTINGS = {
   logoUrl: '',
   titlePrimary: 'ระบบรายงานตนเองโรคติดต่อทางเดินหายใจของบุคลากร',
   titleSecondary: 'Infection Control & Prevention',
+  bannerTitle: 'แบบรายงานตนเองการโรคติดต่อทางเดินหายใจของบุคลากร โรงพยาบาลศรีสังวรสุโขทัย : Staff Self-Reporting System',
+  bannerSubtitle: 'เพื่อการเฝ้าระวังและควบคุมโรคติดต่อทางเดินหายใจของหน่วยควบคุมการติดเชื้อ (IC) กรุณากรอกข้อมูลการติดเชื้อ วันที่ตรวจพบ (ATK/PCR) การสัมผัส และการรักษา',
   footerLeft: 'หน่วยควบคุมและป้องกันการติดเชื้อ (Infection Control Unit) & อาชีวอนามัย',
   footerRight: 'โรงพยาบาลศรีสังวรสุโขทัย — Staff Self-Reporting System'
 };

@@ -111,12 +111,12 @@
                 <div class="relative z-10">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-xs font-medium mb-4">
                         <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
-                        <span>แบบรายงานตนเองการโรคติดต่อทางเดินหายใจของบุคลากร โรงพยาบาลศรีสังวรสุโขทัย</span>
+                        <span id="bannerBadge">แบบรายงานตนเองการโรคติดต่อทางเดินหายใจของบุคลากร โรงพยาบาลศรีสังวรสุโขทัย</span>
                     </div>
-                    <h2 class="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight mb-2">
+                    <h2 id="bannerTitle" class="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight mb-2">
                         แบบรายงานตนเองการโรคติดต่อทางเดินหายใจของบุคลากร โรงพยาบาลศรีสังวรสุโขทัย : Staff Self-Reporting System
                     </h2>
-                    <p class="text-sky-100 text-sm sm:text-base font-light max-w-2xl leading-relaxed">
+                    <p id="bannerSubtitle" class="text-sky-100 text-sm sm:text-base font-light max-w-2xl leading-relaxed">
                         เพื่อการเฝ้าระวังและควบคุมโรคติดต่อทางเดินหายใจของหน่วยควบคุมการติดเชื้อ (IC) กรุณากรอกข้อมูลการติดเชื้อ วันที่ตรวจพบ (ATK/PCR) การสัมผัส และการรักษา
                     </p>
                 </div>
@@ -537,6 +537,18 @@
                         <p class="text-[11px] text-slate-400 mt-1">แนะนำรูปสี่เหลี่ยมจัตุรัส และโฮสต์รูปไว้ที่ลิงก์สาธารณะ (เช่น Google Drive แบบแชร์ลิงก์รูป, imgur ฯลฯ)</p>
                     </div>
 
+                    <!-- ชื่อแบนเนอร์ (การ์ดฟ้าหน้าแรก) -->
+                    <div>
+                        <label for="setBannerTitle" class="block text-sm font-medium text-slate-700 mb-1.5">ชื่อแบนเนอร์ (หัวข้อใหญ่ในการ์ดฟ้าหน้าแรก)</label>
+                        <textarea id="setBannerTitle" rows="2" placeholder="เช่น แบบรายงานตนเองการโรคติดต่อทางเดินหายใจของบุคลากร ..."
+                            class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition resize-y"></textarea>
+                    </div>
+                    <div>
+                        <label for="setBannerSubtitle" class="block text-sm font-medium text-slate-700 mb-1.5">คำบรรยายแบนเนอร์ (ข้อความรองใต้ชื่อแบนเนอร์)</label>
+                        <textarea id="setBannerSubtitle" rows="2" placeholder="เช่น เพื่อการเฝ้าระวังและควบคุมโรคติดต่อทางเดินหายใจ ..."
+                            class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition resize-y"></textarea>
+                    </div>
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                         <!-- ชื่อหลัก -->
                         <div>
@@ -755,6 +767,8 @@
             logoUrl: '',
             titlePrimary: 'ระบบรายงานตนเองโรคติดต่อทางเดินหายใจของบุคลากร',
             titleSecondary: 'Infection Control & Prevention',
+            bannerTitle: 'แบบรายงานตนเองการโรคติดต่อทางเดินหายใจของบุคลากร โรงพยาบาลศรีสังวรสุโขทัย : Staff Self-Reporting System',
+            bannerSubtitle: 'เพื่อการเฝ้าระวังและควบคุมโรคติดต่อทางเดินหายใจของหน่วยควบคุมการติดเชื้อ (IC) กรุณากรอกข้อมูลการติดเชื้อ วันที่ตรวจพบ (ATK/PCR) การสัมผัส และการรักษา',
             footerLeft: 'หน่วยควบคุมและป้องกันการติดเชื้อ (Infection Control Unit) & อาชีวอนามัย',
             footerRight: 'โรงพยาบาลศรีสังวรสุโขทัย — Staff Self-Reporting System'
         };
@@ -766,8 +780,14 @@
             const fl = document.getElementById('footerLeft');
             const fr = document.getElementById('footerRight');
             const logo = document.getElementById('brandLogo');
+            const bTitle = document.getElementById('bannerTitle');
+            const bSub = document.getElementById('bannerSubtitle');
+            const bBadge = document.getElementById('bannerBadge');
             if (pri) pri.textContent = siteSettings.titlePrimary || DEFAULT_SETTINGS.titlePrimary;
             if (sec) sec.textContent = siteSettings.titleSecondary || '';
+            if (bTitle) bTitle.textContent = siteSettings.bannerTitle || DEFAULT_SETTINGS.bannerTitle;
+            if (bBadge) bBadge.textContent = siteSettings.bannerTitle || DEFAULT_SETTINGS.bannerTitle;
+            if (bSub) bSub.textContent = siteSettings.bannerSubtitle || '';
             if (fl) fl.textContent = siteSettings.footerLeft || '';
             if (fr) fr.textContent = siteSettings.footerRight || '';
             if (logo) {
@@ -795,7 +815,7 @@
         }
 
         function fillSettingsEditor() {
-            const map = { logoUrl: 'setLogoUrl', titlePrimary: 'setTitlePrimary', titleSecondary: 'setTitleSecondary', footerLeft: 'setFooterLeft', footerRight: 'setFooterRight' };
+            const map = { logoUrl: 'setLogoUrl', titlePrimary: 'setTitlePrimary', titleSecondary: 'setTitleSecondary', bannerTitle: 'setBannerTitle', bannerSubtitle: 'setBannerSubtitle', footerLeft: 'setFooterLeft', footerRight: 'setFooterRight' };
             Object.keys(map).forEach(k => { const el = document.getElementById(map[k]); if (el) el.value = siteSettings[k] || ''; });
             previewLogo();
         }
@@ -813,6 +833,8 @@
                 logoUrl: document.getElementById('setLogoUrl').value.trim(),
                 titlePrimary: document.getElementById('setTitlePrimary').value.trim(),
                 titleSecondary: document.getElementById('setTitleSecondary').value.trim(),
+                bannerTitle: document.getElementById('setBannerTitle').value.trim(),
+                bannerSubtitle: document.getElementById('setBannerSubtitle').value.trim(),
                 footerLeft: document.getElementById('setFooterLeft').value.trim(),
                 footerRight: document.getElementById('setFooterRight').value.trim()
             };
