@@ -105,43 +105,51 @@ function checkAuth_(body) {
   return readLogins_().some(function (row) { return row.username === u && row.password === p; });
 }
 
-/* ---------- Dropdowns ---------- */
-function dropdownSheet_() {
-  const sh = sheetOrCreate_(DROPDOWN_SHEET, ['field', 'value']);
-  if (sh.getLastRow() < 2) {
-    const rows = [];
-    DROPDOWN_FIELDS.forEach(function (f) {
-      (DEFAULT_DROPDOWNS[f] || []).forEach(function (val) { rows.push([f, val]); });
-    });
-    if (rows.length) sh.getRange(2, 1, rows.length, 2).setValues(rows);
+/* ---------- Dropdowns (รูปแบบแนวกว้าง: field = หัวคอลัมน์, value = แถวใต้คอลัมน์) ---------- */
+// เขียน map {field: [values]} ลงชีตแบบแนวกว้าง — field อยู่แถวหัว ค่าต่างๆ ไล่ลงเป็นแถว
+function writeDropdownsWide_(sh, map) {
+  const cols = DROPDOWN_FIELDS.slice();
+  Object.keys(map).forEach(function (k) { if (cols.indexOf(k) === -1) cols.push(k); });
+  let maxLen = 0;
+  cols.forEach(function (f) { maxLen = Math.max(maxLen, (map[f] || []).length); });
+  const grid = [cols.slice()];
+  for (var r = 0; r < maxLen; r++) {
+    grid.push(cols.map(function (f) { return (map[f] || [])[r] || ''; }));
   }
+  sh.clearContents();
+  sh.getRange(1, 1, grid.length, cols.length).setValues(grid);
+  sh.getRange(1, 1, 1, cols.length).setFontWeight('bold');
+  sh.setFrozenRows(1);
+}
+function dropdownSheet_() {
+  const ss = ss_();
+  let sh = ss.getSheetByName(DROPDOWN_SHEET);
+  if (!sh) sh = ss.insertSheet(DROPDOWN_SHEET);
+  if (sh.getLastRow() === 0) writeDropdownsWide_(sh, DEFAULT_DROPDOWNS); // seed ครั้งแรก
   return sh;
 }
 function readDropdowns_() {
-  const v = dropdownSheet_().getDataRange().getValues();
-  v.shift();
+  const grid = dropdownSheet_().getDataRange().getValues();
   const map = {};
   DROPDOWN_FIELDS.forEach(function (f) { map[f] = []; });
-  v.forEach(function (r) {
-    const f = String(r[0]).trim(), val = String(r[1]).trim();
-    if (f && val) { if (!map[f]) map[f] = []; map[f].push(val); }
+  if (!grid.length) return map;
+  const header = grid[0].map(function (h) { return String(h).trim(); });
+  header.forEach(function (f, c) {
+    if (!f) return;
+    if (!map[f]) map[f] = [];
+    for (var r = 1; r < grid.length; r++) {
+      const val = String(grid[r][c] == null ? '' : grid[r][c]).trim();
+      if (val) map[f].push(val);
+    }
   });
   return map;
 }
 function saveDropdown_(field, values) {
   if (DROPDOWN_FIELDS.indexOf(field) === -1) throw new Error('ฟิลด์ไม่ถูกต้อง: ' + field);
   const sh = dropdownSheet_();
-  const v = sh.getDataRange().getValues();
-  const header = v.shift();
-  const kept = v.filter(function (r) { return String(r[0]).trim() !== field; });
-  const next = [header].concat(kept);
-  (values || []).forEach(function (val) {
-    val = String(val).trim();
-    if (val) next.push([field, val]);
-  });
-  sh.clearContents();
-  sh.getRange(1, 1, next.length, 2).setValues(next);
-  sh.getRange(1, 1, 1, 2).setFontWeight('bold');
+  const map = readDropdowns_();
+  map[field] = (values || []).map(function (v) { return String(v).trim(); }).filter(function (v) { return v; });
+  writeDropdownsWide_(sh, map);
 }
 
 /* ---------- Settings (โลโก้ / ชื่อหัว / ฟุตเตอร์) ---------- */
