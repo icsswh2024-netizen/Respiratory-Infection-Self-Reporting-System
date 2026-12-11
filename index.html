@@ -2,8 +2,35 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>แบบรายงานตนเองการโรคติดต่อทางเดินหายใจของบุคลากร โรงพยาบาลศรีสังวรสุโขทัย</title>
+
+    <!-- SEO / Social share (LINE, Facebook, etc.) -->
+    <meta name="description" content="ระบบรายงานตนเองโรคติดต่อทางเดินหายใจของบุคลากร โรงพยาบาลศรีสังวรสุโขทัย — หน่วยควบคุมและป้องกันการติดเชื้อ (IC)">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="โรงพยาบาลศรีสังวรสุโขทัย">
+    <meta property="og:title" content="แบบรายงานตนเองโรคติดต่อทางเดินหายใจของบุคลากร โรงพยาบาลศรีสังวรสุโขทัย">
+    <meta property="og:description" content="ระบบรายงานตนเองโรคติดต่อทางเดินหายใจของบุคลากร — หน่วยควบคุมและป้องกันการติดเชื้อ (IC)">
+    <meta property="og:url" content="https://icsswh2024-netizen.github.io/Respiratory-Infection-Self-Reporting-System/">
+    <meta property="og:image" content="https://icsswh2024-netizen.github.io/Respiratory-Infection-Self-Reporting-System/assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="th_TH">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="แบบรายงานตนเองโรคติดต่อทางเดินหายใจของบุคลากร โรงพยาบาลศรีสังวรสุโขทัย">
+    <meta name="twitter:description" content="ระบบรายงานตนเองโรคติดต่อทางเดินหายใจของบุคลากร — หน่วยควบคุมและป้องกันการติดเชื้อ (IC)">
+    <meta name="twitter:image" content="https://icsswh2024-netizen.github.io/Respiratory-Infection-Self-Reporting-System/assets/og-image.png">
+
+    <!-- PWA / home-screen install -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0284c7">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="IC รายงานตนเอง">
+    <meta name="mobile-web-app-capable" content="yes">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Prompt & Inter for crisp Thai and English healthcare typography -->
@@ -38,11 +65,33 @@
         }
     </script>
     <style>
-        /* Custom subtle scrollbars and smooth transitions */
+        /* Responsive base: fit every screen, no horizontal overflow, smooth scrolling */
+        html {
+            scroll-behavior: smooth;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+        }
+        * { -webkit-tap-highlight-color: transparent; }
         body {
             background-color: #f0f7ff;
             background-image: radial-gradient(#bae6fd 0.75px, transparent 0.75px);
             background-size: 24px 24px;
+            overflow-x: hidden;
+            overscroll-behavior-y: contain;
+        }
+        img { max-width: 100%; }
+        /* Long Thai titles wrap instead of overflowing on small screens */
+        #bannerTitle, #bannerBadge, #bannerSubtitle, #brandPrimary, #brandSecondary,
+        #footerLeft, #footerRight { overflow-wrap: anywhere; word-break: break-word; }
+        /* Allow flex children (brand text) to shrink so text wraps, not overflow */
+        nav .min-w-0, nav h1, nav > div > div { min-width: 0; }
+        /* Respect notch / safe areas on phones */
+        @supports (padding: max(0px)) {
+            nav > .max-w-4xl {
+                padding-left: max(1rem, env(safe-area-inset-left));
+                padding-right: max(1rem, env(safe-area-inset-right));
+            }
+            footer { padding-bottom: max(1.25rem, env(safe-area-inset-bottom)); }
         }
         .glass-header {
             background: linear-gradient(135deg, #0369a1 0%, #0284c7 50%, #0ea5e9 100%);
@@ -649,6 +698,11 @@
     <script>
         // Initialize Lucide icons
         lucide.createIcons();
+
+        // Register service worker (enables Add-to-Home-Screen install with app logo)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+        }
 
         // ===== Backend config (Google Apps Script Web App) =====
         // วาง URL ของ Web App (ลงท้ายด้วย /exec) ไว้ด้านล่าง
