@@ -1,0 +1,6 @@
+# clasp login credentials — ห้าม commit (ใส่เป็น GitHub Secret แทน)
+.clasprc.json
+**/.clasprc.json
+
+# Node
+node_modules/
