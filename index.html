@@ -123,7 +123,7 @@
     <div id="appSplash" aria-hidden="true"
          style="position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;background:linear-gradient(160deg,#f0f7ff 0%,#e0f2fe 100%);transition:opacity .4s ease;">
         <div style="width:56px;height:56px;border-radius:9999px;border:4px solid #bae6fd;border-top-color:#0284c7;animation:splashspin .8s linear infinite;"></div>
-        <div style="font-family:'Prompt',sans-serif;font-size:.9rem;color:#0369a1;font-weight:500;letter-spacing:.02em;">กำลังโหลด...</div>
+        <div id="splashMotto" style="font-family:'Prompt',sans-serif;font-size:.95rem;color:#0369a1;font-weight:500;letter-spacing:.02em;text-align:center;max-width:90vw;padding:0 1rem;transition:opacity .35s ease;">กำลังโหลด...</div>
     </div>
 
     <!-- Top Navigation / Mode Switcher -->
@@ -1046,16 +1046,43 @@
         }
 
         // ===== On load =====
-        let splashHidden = false;
+        // motto น่ารักๆ สุ่มหมุนระหว่างรอโหลด
+        const SPLASH_MOTTOS = [
+            'ล้างมือบ่อยๆ ห่างไกลเชื้อโรค 🧼',
+            'ใส่แมสก์ให้ชิน ปลอดภัยทั้งเราและเขา 😷',
+            'สุขภาพดีเริ่มที่ตัวเรา 💪',
+            'รายงานไว ห่วงใยทีม ❤️',
+            'กันไว้ดีกว่าแก้ ดูแลกันนะ 🌈',
+            'พักผ่อนให้พอ ภูมิคุ้มกันแข็งแรง 😴',
+            'เว้นระยะห่าง สร้างความปลอดภัย ✨',
+            'ดื่มน้ำเยอะๆ นะวันนี้ 💧',
+            'ยิ้มสู้ แล้วไปต่อ 😊',
+            'ขอบคุณที่ดูแลสุขภาพตัวเอง 🙏'
+        ];
+        let splashHidden = false, splashMottoTimer = null;
+        function startSplashMottos() {
+            const el = document.getElementById('splashMotto');
+            if (!el) return;
+            const order = SPLASH_MOTTOS.slice().sort(() => Math.random() - 0.5);
+            let i = 0;
+            el.textContent = order[0];
+            splashMottoTimer = setInterval(() => {
+                i = (i + 1) % order.length;
+                el.style.opacity = '0';
+                setTimeout(() => { el.textContent = order[i]; el.style.opacity = '1'; }, 300);
+            }, 1800);
+        }
         function hideSplash() {
             if (splashHidden) return;
             splashHidden = true;
+            if (splashMottoTimer) clearInterval(splashMottoTimer);
             const s = document.getElementById('appSplash');
             if (!s) return;
             s.classList.add('splash-hide');
             setTimeout(() => { s.style.display = 'none'; }, 450);
         }
         window.addEventListener('DOMContentLoaded', () => {
+            startSplashMottos();
             initDatePicker('atkPositiveDate');
             initDatePicker('pcrDate');
             setDatePickerValue('atkPositiveDate', new Date().toISOString().split('T')[0]);
