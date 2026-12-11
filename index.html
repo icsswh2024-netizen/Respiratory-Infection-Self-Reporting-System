@@ -817,6 +817,18 @@
         };
         let siteSettings = Object.assign({}, DEFAULT_SETTINGS);
 
+        // แปลงลิงก์ Google Drive (view/share) ให้เป็น URL รูปโดยตรงที่ <img> แสดงได้
+        function normalizeImgUrl(url) {
+            url = (url || '').trim();
+            if (!url) return '';
+            let id = '';
+            let m = url.match(/\/file\/d\/([A-Za-z0-9_-]+)/);     // .../file/d/ID/view
+            if (m) id = m[1];
+            if (!id) { m = url.match(/[?&]id=([A-Za-z0-9_-]+)/); if (m) id = m[1]; } // ...open?id=ID / uc?id=ID
+            if (id) return 'https://drive.google.com/thumbnail?id=' + id + '&sz=w512';
+            return url;
+        }
+
         function applySettings() {
             const pri = document.getElementById('brandPrimary');
             const sec = document.getElementById('brandSecondary');
@@ -834,8 +846,8 @@
             if (fl) fl.textContent = siteSettings.footerLeft || '';
             if (fr) fr.textContent = siteSettings.footerRight || '';
             if (logos) {
-                const u1 = (siteSettings.logoUrl1 || '').trim();
-                const u2 = (siteSettings.logoUrl2 || '').trim();
+                const u1 = normalizeImgUrl(siteSettings.logoUrl1);
+                const u2 = normalizeImgUrl(siteSettings.logoUrl2);
                 const box = (url) => '<div class="w-10 h-10 rounded-xl bg-white border border-sky-100 flex items-center justify-center overflow-hidden shadow-sm"><img src="' + url.replace(/"/g, '&quot;') + '" alt="logo" class="w-full h-full object-contain"></div>';
                 let html = '';
                 if (u1) html += box(u1);
@@ -870,7 +882,7 @@
                 const box = document.getElementById(boxId);
                 const inp = document.getElementById(inpId);
                 if (!box || !inp) return;
-                const url = (inp.value || '').trim();
+                const url = normalizeImgUrl(inp.value);
                 if (url) box.innerHTML = '<img src="' + url.replace(/"/g, '&quot;') + '" alt="logo" class="w-full h-full object-contain">';
                 else { box.innerHTML = '<i data-lucide="image" class="w-5 h-5"></i>'; if (window.lucide) lucide.createIcons(); }
             });
