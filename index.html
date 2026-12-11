@@ -225,6 +225,20 @@
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <!-- โรคติดเชื้อที่มีอาการ (S) -->
+                        <div class="sm:col-span-2">
+                            <label for="diseaseType" class="block text-sm font-medium text-slate-700 mb-1.5">โรคติดเชื้อที่มีอาการ <span class="text-rose-500">*</span></label>
+                            <select id="diseaseType" name="diseaseType" required
+                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
+                                <option value="">-- เลือกโรคติดเชื้อ --</option>
+                                <option value="COVID-19">COVID-19</option>
+                                <option value="Influenza A/B (ไข้หวัดใหญ่)">Influenza A/B (ไข้หวัดใหญ่)</option>
+                                <option value="Common Cold (ไข้หวัดทั่วไป)">Common Cold (ไข้หวัดทั่วไป)</option>
+                                <option value="RSV">RSV</option>
+                                <option value="มือเท้าปาก">มือเท้าปาก</option>
+                            </select>
+                        </div>
+
                         <!-- วันที่ ATK positive (L) -->
                         <div>
                             <label for="atkPositiveDate" class="block text-sm font-medium text-slate-700 mb-1.5">วันที่ ATK positive <span class="text-rose-500">*</span></label>
@@ -535,7 +549,8 @@
                 unit: 'ICU', department: 'ICU', workGroup: '', missionGroup: 'กลุ่มภารกิจด้านการพยาบาล',
                 position: 'พยาบาลวิชาชีพ', covidVaccineDoses: '2 เข็ม', atkPositiveDate: '1/5/2568',
                 exposureFrom: 'เพื่อนร่วมงาน', contactPatient: '', pcrDate: '',
-                treatmentPlace: 'HI', medication: 'Molnupiravir', infectionEpisode: 'ครั้งที่ 1'
+                treatmentPlace: 'HI', medication: 'Molnupiravir', infectionEpisode: 'ครั้งที่ 1',
+                diseaseType: 'COVID-19'
             },
             {
                 timestamp: '28/4/2025, 10:20:46', month: 'เมษายน', year: '2568',
@@ -543,19 +558,22 @@
                 unit: 'เภสัชกรรม', department: 'เภสัชกรรม', workGroup: '', missionGroup: 'กลุ่มภารกิจทุติยภูมิ และตติยภูมิ',
                 position: 'เภสัชกร', covidVaccineDoses: '4 เข็ม', atkPositiveDate: '16/4/2568',
                 exposureFrom: 'ชุมชน', contactPatient: '', pcrDate: '',
-                treatmentPlace: '', medication: 'Favipiravir', infectionEpisode: 'ครั้งที่ 2'
+                treatmentPlace: '', medication: 'Favipiravir', infectionEpisode: 'ครั้งที่ 2',
+                diseaseType: 'Influenza A/B (ไข้หวัดใหญ่)'
             }
         ];
 
         // Standard department (หน่วยงานมาตรฐาน) options — from the existing Google Form
         // ===== Dropdown config =====
-        const DROPDOWN_FIELDS = ['department','missionGroup','covidVaccineDoses','exposureFrom','treatmentPlace','medication','infectionEpisode'];
+        const DROPDOWN_FIELDS = ['diseaseType','department','missionGroup','covidVaccineDoses','exposureFrom','treatmentPlace','medication','infectionEpisode'];
         const DROPDOWN_LABELS = {
+            diseaseType: 'โรคติดเชื้อที่มีอาการ',
             department: 'หน่วยงาน (มาตรฐาน)', missionGroup: 'กลุ่มภารกิจ', covidVaccineDoses: 'จำนวนวัคซีนโควิด-19',
             exposureFrom: 'สัมผัสเชื้อจาก', treatmentPlace: 'สถานที่รักษา', medication: 'ยาที่ได้รับ', infectionEpisode: 'ครั้งที่ติดเชื้อ'
         };
         const OTHER_FIELDS = ['department','exposureFrom','treatmentPlace','medication']; // ช่องที่มี "อื่นๆ" + ระบุเอง
         const FALLBACK_DROPDOWNS = {
+            diseaseType: ['COVID-19','Influenza A/B (ไข้หวัดใหญ่)','Common Cold (ไข้หวัดทั่วไป)','RSV','มือเท้าปาก'],
             department: ['กลุ่มการพยาบาล','ER','ICU','Stroke unit','OPD1','OPD2','อญ','อช','ศช','ศญ','ไตเทียม','สูติกรรม','วิสัญญี','เคมีบำบัด','ห้องส่องกระเพาะ','CSSD','ศูนย์เปล','พิเศษ6/1-2','พิเศษ6/3-4','ทันตกรรม','พยาธิวิทยาคลินิก','งานรังสีวิทยา','เภสัชกรรม','เวชกรรมฟื้นฟู','อาชีวอนามัย','สำนักงานแพทย์','จิตเวชและยาเสพติด','วสค','สังคมสงเคราะห์','โภชนศาสตร์','งานประกันสุขภาพ','งานวิชาการ','ICT','อำนวยการ','งานบริหาร','การเงิน','งานบัญชี','งานทรัพยากรบุคคล','งานแผนนโยบาย','ศูนย์จำหน่าย','ศูนย์สะอาด','งานซักฟอก','งานสนาม','อื่นๆ'],
             missionGroup: ['กลุ่มภารกิจด้านการพยาบาล','กลุ่มภารกิจทุติยภูมิ และตติยภูมิ','กลุ่มภารกิจอำนวยการ','กลุ่มภารกิจพัฒนาระบบบริการฯ','กลุ่มภารกิจบริการปฐมภูมิ'],
             covidVaccineDoses: ['ยังไม่ได้รับ','1 เข็ม','2 เข็ม','3 เข็ม','4 เข็ม','5 เข็ม','6 เข็ม','7 เข็ม','มากกว่า 7 เข็ม'],
@@ -727,6 +745,7 @@
             const missionGroup = document.getElementById('missionGroup').value;
             const position = document.getElementById('position').value.trim();
             const covidVaccineDoses = document.getElementById('covidVaccineDoses').value;
+            const diseaseType = document.getElementById('diseaseType').value;
             const atkPositiveDate = document.getElementById('atkPositiveDate').value;
             const exposureFrom = valWithOther('exposureFrom');
             const contactPatient = document.getElementById('contactPatient').value.trim();
@@ -747,11 +766,11 @@
                 return;
             }
 
-            if (!atkPositiveDate || !exposureFrom || !infectionEpisode) {
+            if (!diseaseType || !atkPositiveDate || !exposureFrom || !infectionEpisode) {
                 showModal({
                     type: 'error',
                     title: 'กรุณาระบุข้อมูลการติดเชื้อ',
-                    message: 'โปรดกรอกวันที่ ATK positive, แหล่งที่สัมผัสเชื้อ และครั้งที่ติดเชื้อ ในส่วนที่ 2',
+                    message: 'โปรดเลือกโรคติดเชื้อที่มีอาการ, วันที่ ATK positive, แหล่งที่สัมผัสเชื้อ และครั้งที่ติดเชื้อ ในส่วนที่ 2',
                     actions: [{ label: 'ตกลง', primary: true }]
                 });
                 return;
@@ -787,7 +806,8 @@
                 atkPositiveDate: toDMY(atkPositiveDate),
                 exposureFrom, contactPatient,
                 pcrDate: toDMY(pcrDate),
-                treatmentPlace, medication, infectionEpisode
+                treatmentPlace, medication, infectionEpisode,
+                diseaseType
             };
 
             reports.unshift(newReport);
@@ -1119,7 +1139,8 @@
                 (r.department || '').toLowerCase().includes(query) ||
                 (r.unit || '').toLowerCase().includes(query) ||
                 (r.position || '').toLowerCase().includes(query) ||
-                (r.missionGroup || '').toLowerCase().includes(query)
+                (r.missionGroup || '').toLowerCase().includes(query) ||
+                (r.diseaseType || '').toLowerCase().includes(query)
             );
 
             if (filtered.length === 0) {
@@ -1153,6 +1174,7 @@
                                 <p class="text-xs text-slate-500 mt-0.5">${dash(r.position)} • <span class="font-medium text-slate-700">${dash(r.unit)}</span> (${dash(r.department)}) • ${dash(r.month)} ${dash(r.year)}</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
+                                ${r.diseaseType && r.diseaseType !== '-' ? `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-violet-100 text-violet-800">${esc(r.diseaseType)}</span>` : ''}
                                 <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-100 text-sky-800">
                                     ${dash(r.missionGroup)}
                                 </span>
@@ -1177,11 +1199,11 @@
 
         // Export CSV for IC unit reporting
         function exportCSV() {
-            const headers = ['ประทับเวลา', 'เดือน', 'ปี', 'ชื่อ-นามสกุล', 'อายุ', 'หน่วยงาน', 'หน่วยงาน (มาตรฐาน)', 'กลุ่มงาน', 'กลุ่มภารกิจ', 'ตำแหน่ง', 'จำนวนวัคซีนโควิด-19 ที่ได้รับ', 'วันที่ ATK positive', 'สัมผัสเชื้อจาก', 'ชื่อผู้ป่วยที่สัมผัส/HN', 'วันที่ PCR Detected', 'สถานที่รักษา', 'ยาที่ได้รับ', 'ครั้งที่ติดเชื้อ'];
+            const headers = ['ประทับเวลา', 'เดือน', 'ปี', 'ชื่อ-นามสกุล', 'อายุ', 'หน่วยงาน', 'หน่วยงาน (มาตรฐาน)', 'กลุ่มงาน', 'กลุ่มภารกิจ', 'ตำแหน่ง', 'จำนวนวัคซีนโควิด-19 ที่ได้รับ', 'วันที่ ATK positive', 'สัมผัสเชื้อจาก', 'ชื่อผู้ป่วยที่สัมผัส/HN', 'วันที่ PCR Detected', 'สถานที่รักษา', 'ยาที่ได้รับ', 'ครั้งที่ติดเชื้อ', 'โรคติดเชื้อที่มีอาการ'];
             const rows = reports.map(r => [
                 r.timestamp, r.month, r.year, r.fullName, r.age, r.unit, r.department, r.workGroup,
                 r.missionGroup, r.position, r.covidVaccineDoses, r.atkPositiveDate, r.exposureFrom,
-                r.contactPatient, r.pcrDate, r.treatmentPlace, r.medication, r.infectionEpisode
+                r.contactPatient, r.pcrDate, r.treatmentPlace, r.medication, r.infectionEpisode, r.diseaseType
             ].map(val => `"${String(val == null ? '' : val).replace(/"/g, '""')}"`).join(','));
 
             const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
