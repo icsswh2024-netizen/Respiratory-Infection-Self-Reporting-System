@@ -71,12 +71,12 @@
     <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-sky-100 shadow-sm">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center text-white shadow-md shadow-sky-500/20">
+                <div id="brandLogo" class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center text-white shadow-md shadow-sky-500/20 overflow-hidden shrink-0">
                     <i data-lucide="shield-plus" class="w-6 h-6"></i>
                 </div>
                 <div>
-                    <span class="text-xs font-semibold uppercase tracking-wider text-sky-600 block">Infection Control & Prevention</span>
-                    <h1 class="text-sm sm:text-base font-bold text-slate-800 leading-tight">ระบบรายงานตนเองโรคติดต่อทางเดินหายใจของบุคลากร</h1>
+                    <span id="brandSecondary" class="text-xs font-semibold uppercase tracking-wider text-sky-600 block">Infection Control & Prevention</span>
+                    <h1 id="brandPrimary" class="text-sm sm:text-base font-bold text-slate-800 leading-tight">ระบบรายงานตนเองโรคติดต่อทางเดินหายใจของบุคลากร</h1>
                 </div>
             </div>
 
@@ -359,6 +359,9 @@
                 <button type="button" data-sub="logins" onclick="showAdminSub('logins')" class="admin-subtab flex-1 min-w-[120px] px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center justify-center gap-1.5">
                     <i data-lucide="users" class="w-4 h-4"></i><span>ข้อมูลล็อกอิน</span>
                 </button>
+                <button type="button" data-sub="settings" onclick="showAdminSub('settings')" class="admin-subtab flex-1 min-w-[120px] px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="settings" class="w-4 h-4"></i><span>ตั้งค่าเว็บไซต์</span>
+                </button>
                 <button type="button" onclick="adminLogout()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-rose-600 hover:bg-rose-50 transition flex items-center justify-center gap-1.5">
                     <i data-lucide="log-out" class="w-4 h-4"></i><span>ออก</span>
                 </button>
@@ -494,6 +497,64 @@
                 </div>
             </div>
         </div>
+
+        <!-- ==================== ADMIN: SITE SETTINGS ==================== -->
+        <div id="view-settings" class="admin-sub hidden fade-in space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-sky-100 card-shadow">
+                <div class="flex items-center gap-3 pb-4 mb-5 border-b border-slate-100">
+                    <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center"><i data-lucide="settings" class="w-4 h-4"></i></div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800">ตั้งค่าเว็บไซต์</h3>
+                        <p class="text-xs text-slate-500">กำหนดโลโก้ ชื่อหัวมุมซ้ายบน (หลัก/รอง) และข้อความฟุตเตอร์ซ้าย/ขวา (เก็บในชีต Settings)</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-5">
+                    <!-- โลโก้ -->
+                    <div>
+                        <label for="setLogoUrl" class="block text-sm font-medium text-slate-700 mb-1.5">โลโก้ (URL รูปภาพ)</label>
+                        <div class="flex items-center gap-3">
+                            <div id="setLogoPreview" class="w-12 h-12 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center text-white overflow-hidden shrink-0"><i data-lucide="image" class="w-5 h-5"></i></div>
+                            <input type="text" id="setLogoUrl" oninput="previewLogo()" placeholder="วางลิงก์รูปโลโก้ เช่น https://.../logo.png (เว้นว่าง = ใช้ไอคอนเริ่มต้น)"
+                                class="flex-1 rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1">แนะนำรูปสี่เหลี่ยมจัตุรัส และโฮสต์รูปไว้ที่ลิงก์สาธารณะ (เช่น Google Drive แบบแชร์ลิงก์รูป, imgur ฯลฯ)</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <!-- ชื่อหลัก -->
+                        <div>
+                            <label for="setTitlePrimary" class="block text-sm font-medium text-slate-700 mb-1.5">ชื่อหัวหลัก (มุมซ้ายบน)</label>
+                            <input type="text" id="setTitlePrimary" placeholder="เช่น ระบบรายงานตนเองโรคติดต่อทางเดินหายใจของบุคลากร"
+                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
+                        </div>
+                        <!-- ชื่อรอง -->
+                        <div>
+                            <label for="setTitleSecondary" class="block text-sm font-medium text-slate-700 mb-1.5">ชื่อหัวรอง (บรรทัดเล็กด้านบน)</label>
+                            <input type="text" id="setTitleSecondary" placeholder="เช่น Infection Control & Prevention"
+                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
+                        </div>
+                        <!-- ฟุตเตอร์ซ้าย -->
+                        <div>
+                            <label for="setFooterLeft" class="block text-sm font-medium text-slate-700 mb-1.5">ฟุตเตอร์ (ข้อความฝั่งซ้าย)</label>
+                            <input type="text" id="setFooterLeft" placeholder="เช่น หน่วยควบคุมและป้องกันการติดเชื้อ ..."
+                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
+                        </div>
+                        <!-- ฟุตเตอร์ขวา -->
+                        <div>
+                            <label for="setFooterRight" class="block text-sm font-medium text-slate-700 mb-1.5">ฟุตเตอร์ (ข้อความฝั่งขวา)</label>
+                            <input type="text" id="setFooterRight" placeholder="เช่น โรงพยาบาลศรีสังวรสุโขทัย — Staff Self-Reporting System"
+                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 outline-none transition">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:justify-end gap-2 mt-6 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="loadSettings(true)" class="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 text-sm font-medium transition flex items-center justify-center gap-2"><i data-lucide="rotate-ccw" class="w-4 h-4"></i>โหลดค่าล่าสุด</button>
+                    <button type="button" onclick="saveSettings()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-blue-700 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2"><i data-lucide="save" class="w-4 h-4"></i>บันทึกการตั้งค่า</button>
+                </div>
+            </div>
+        </div>
     </main>
 
     <!-- Custom Modal Notification (Replaces alert/confirm) -->
@@ -511,9 +572,9 @@
         <div class="max-w-4xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
             <div class="flex items-center gap-2">
                 <i data-lucide="heart-handshake" class="w-4 h-4 text-sky-600"></i>
-                <span>หน่วยควบคุมและป้องกันการติดเชื้อ (Infection Control Unit) & อาชีวอนามัย</span>
+                <span id="footerLeft">หน่วยควบคุมและป้องกันการติดเชื้อ (Infection Control Unit) & อาชีวอนามัย</span>
             </div>
-            <span>โรงพยาบาลศรีสังวรสุโขทัย — Staff Self-Reporting System</span>
+            <span id="footerRight">โรงพยาบาลศรีสังวรสุโขทัย — Staff Self-Reporting System</span>
         </div>
     </footer>
 
@@ -650,6 +711,84 @@
             populateFormDropdowns();
         }
 
+        // ===== Site settings (โลโก้ / ชื่อหัว / ฟุตเตอร์) =====
+        const DEFAULT_SETTINGS = {
+            logoUrl: '',
+            titlePrimary: 'ระบบรายงานตนเองโรคติดต่อทางเดินหายใจของบุคลากร',
+            titleSecondary: 'Infection Control & Prevention',
+            footerLeft: 'หน่วยควบคุมและป้องกันการติดเชื้อ (Infection Control Unit) & อาชีวอนามัย',
+            footerRight: 'โรงพยาบาลศรีสังวรสุโขทัย — Staff Self-Reporting System'
+        };
+        let siteSettings = Object.assign({}, DEFAULT_SETTINGS);
+
+        function applySettings() {
+            const pri = document.getElementById('brandPrimary');
+            const sec = document.getElementById('brandSecondary');
+            const fl = document.getElementById('footerLeft');
+            const fr = document.getElementById('footerRight');
+            const logo = document.getElementById('brandLogo');
+            if (pri) pri.textContent = siteSettings.titlePrimary || DEFAULT_SETTINGS.titlePrimary;
+            if (sec) sec.textContent = siteSettings.titleSecondary || '';
+            if (fl) fl.textContent = siteSettings.footerLeft || '';
+            if (fr) fr.textContent = siteSettings.footerRight || '';
+            if (logo) {
+                const url = (siteSettings.logoUrl || '').trim();
+                if (url) {
+                    logo.innerHTML = '<img src="' + url.replace(/"/g, '&quot;') + '" alt="logo" class="w-full h-full object-cover">';
+                } else {
+                    logo.innerHTML = '<i data-lucide="shield-plus" class="w-6 h-6"></i>';
+                    if (window.lucide) lucide.createIcons();
+                }
+            }
+        }
+
+        async function loadSettings(fillEditor) {
+            try {
+                const data = await apiPost({ action: 'getSettings' });
+                if (data && data.ok && data.settings) {
+                    Object.keys(DEFAULT_SETTINGS).forEach(k => {
+                        siteSettings[k] = (data.settings[k] != null) ? String(data.settings[k]) : DEFAULT_SETTINGS[k];
+                    });
+                }
+            } catch (e) { console.warn('ใช้ค่าตั้งค่าเริ่มต้น (โหลด Settings ไม่ได้)'); }
+            applySettings();
+            if (fillEditor) fillSettingsEditor();
+        }
+
+        function fillSettingsEditor() {
+            const map = { logoUrl: 'setLogoUrl', titlePrimary: 'setTitlePrimary', titleSecondary: 'setTitleSecondary', footerLeft: 'setFooterLeft', footerRight: 'setFooterRight' };
+            Object.keys(map).forEach(k => { const el = document.getElementById(map[k]); if (el) el.value = siteSettings[k] || ''; });
+            previewLogo();
+        }
+
+        function previewLogo() {
+            const box = document.getElementById('setLogoPreview');
+            if (!box) return;
+            const url = (document.getElementById('setLogoUrl').value || '').trim();
+            if (url) box.innerHTML = '<img src="' + url.replace(/"/g, '&quot;') + '" alt="logo" class="w-full h-full object-cover">';
+            else { box.innerHTML = '<i data-lucide="image" class="w-5 h-5"></i>'; if (window.lucide) lucide.createIcons(); }
+        }
+
+        async function saveSettings() {
+            const payload = {
+                logoUrl: document.getElementById('setLogoUrl').value.trim(),
+                titlePrimary: document.getElementById('setTitlePrimary').value.trim(),
+                titleSecondary: document.getElementById('setTitleSecondary').value.trim(),
+                footerLeft: document.getElementById('setFooterLeft').value.trim(),
+                footerRight: document.getElementById('setFooterRight').value.trim()
+            };
+            try {
+                const data = await apiPost(withAuth({ action: 'saveSettings', settings: payload }));
+                if (data && data.ok) {
+                    Object.assign(siteSettings, payload);
+                    applySettings();
+                    showModal({ type: 'success', title: 'บันทึกการตั้งค่าแล้ว', message: 'อัปเดตโลโก้ / ชื่อหัว / ฟุตเตอร์ เรียบร้อย', actions: [{ label: 'ตกลง', primary: true }] });
+                } else { throw new Error(data && data.error || 'ไม่สำเร็จ'); }
+            } catch (err) {
+                showModal({ type: 'error', title: 'บันทึกไม่สำเร็จ', message: String(err), actions: [{ label: 'ตกลง', primary: true }] });
+            }
+        }
+
         // ===== On load =====
         window.addEventListener('DOMContentLoaded', () => {
             initDatePicker('atkPositiveDate');
@@ -657,6 +796,7 @@
             setDatePickerValue('atkPositiveDate', new Date().toISOString().split('T')[0]);
             populateFormDropdowns();
             loadDropdowns();
+            loadSettings();
             updateDashboardCounters();
             lucide.createIcons();
         });
@@ -901,6 +1041,7 @@
             if (sub === 'dashboard') { document.getElementById('view-dashboard').classList.remove('hidden'); loadReports(); renderDashboard(); }
             if (sub === 'dropdowns') { document.getElementById('view-dropdowns').classList.remove('hidden'); initDropdownManager(); }
             if (sub === 'logins') { document.getElementById('view-logins').classList.remove('hidden'); loadLogins(); }
+            if (sub === 'settings') { document.getElementById('view-settings').classList.remove('hidden'); loadSettings(true); }
             if (window.lucide) lucide.createIcons();
         }
 

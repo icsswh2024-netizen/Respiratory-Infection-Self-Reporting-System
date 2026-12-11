@@ -22,6 +22,17 @@ const SHEET_ID      = '';
 const DATA_SHEET    = 'แบบตอบกลับ';
 const LOGIN_SHEET   = 'Login';
 const DROPDOWN_SHEET = 'Dropdowns';
+const SETTINGS_SHEET = 'Settings';
+
+// ค่าตั้งต้นของการตั้งค่าเว็บไซต์ (โลโก้ / ชื่อหัวมุมซ้ายบน / ฟุตเตอร์)
+const SETTINGS_KEYS = ['logoUrl','titlePrimary','titleSecondary','footerLeft','footerRight'];
+const DEFAULT_SETTINGS = {
+  logoUrl: '',
+  titlePrimary: 'ระบบรายงานตนเองโรคติดต่อทางเดินหายใจของบุคลากร',
+  titleSecondary: 'Infection Control & Prevention',
+  footerLeft: 'หน่วยควบคุมและป้องกันการติดเชื้อ (Infection Control Unit) & อาชีวอนามัย',
+  footerRight: 'โรงพยาบาลศรีสังวรสุโขทัย — Staff Self-Reporting System'
+};
 
 const THAI_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน',
                      'กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
@@ -133,6 +144,39 @@ function saveDropdown_(field, values) {
   sh.getRange(1, 1, 1, 2).setFontWeight('bold');
 }
 
+/* ---------- Settings (โลโก้ / ชื่อหัว / ฟุตเตอร์) ---------- */
+function settingsSheet_() {
+  const sh = sheetOrCreate_(SETTINGS_SHEET, ['key', 'value']);
+  if (sh.getLastRow() < 2) {
+    const rows = SETTINGS_KEYS.map(function (k) { return [k, DEFAULT_SETTINGS[k]]; });
+    sh.getRange(2, 1, rows.length, 2).setValues(rows);
+  }
+  return sh;
+}
+function readSettings_() {
+  const v = settingsSheet_().getDataRange().getValues();
+  v.shift();
+  const map = {};
+  SETTINGS_KEYS.forEach(function (k) { map[k] = DEFAULT_SETTINGS[k]; });
+  v.forEach(function (r) {
+    const k = String(r[0]).trim();
+    if (k) map[k] = String(r[1] == null ? '' : r[1]);
+  });
+  return map;
+}
+function saveSettings_(obj) {
+  obj = obj || {};
+  const sh = settingsSheet_();
+  const current = readSettings_();
+  SETTINGS_KEYS.forEach(function (k) {
+    if (Object.prototype.hasOwnProperty.call(obj, k)) current[k] = String(obj[k] == null ? '' : obj[k]);
+  });
+  const next = [['key', 'value']].concat(SETTINGS_KEYS.map(function (k) { return [k, current[k]]; }));
+  sh.clearContents();
+  sh.getRange(1, 1, next.length, 2).setValues(next);
+  sh.getRange(1, 1, 1, 2).setFontWeight('bold');
+}
+
 /* ---------- Reports ---------- */
 function appendReport_(body) {
   const sh = sheetOrCreate_(DATA_SHEET);
@@ -180,6 +224,7 @@ function doPost(e) {
     // ---- เปิดให้ทุกคน ----
     if (action === 'submit') { appendReport_(body); return json_({ ok: true }); }
     if (action === 'getDropdowns') { return json_({ ok: true, dropdowns: readDropdowns_() }); }
+    if (action === 'getSettings') { return json_({ ok: true, settings: readSettings_() }); }
     if (action === 'login') { return json_({ ok: checkAuth_(body) }); }
 
     // ---- ต้องเป็นแอดมิน ----
@@ -187,6 +232,7 @@ function doPost(e) {
 
     if (action === 'getReports') return json_({ ok: true, reports: readReports_() });
     if (action === 'saveDropdown') { saveDropdown_(body.field, body.values); return json_({ ok: true }); }
+    if (action === 'saveSettings') { saveSettings_(body.settings); return json_({ ok: true, settings: readSettings_() }); }
     if (action === 'getLogins') return json_({ ok: true, users: readLogins_().map(function (u) { return u.username; }) });
     if (action === 'upsertLogin') {
       const sh = loginSheet_();
